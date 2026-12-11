@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR&family=Noto+Serif+KR&family=Nanum+Gothic&family=Nanum+Myeongjo&family=Gothic+A1&family=Do+Hyeon&family=Black+Han+Sans&family=Gaegu&family=Gowun+Dodum&family=Gowun+Batang&family=Single+Day&family=Hi+Melody&family=Nanum+Pen+Script&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-:root{--font:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--align:center;color-scheme:dark;--bg:#14161c;--panel:#1c1f28;--panel2:#23262f;--border:#333744;--text:#f2f3f5;--muted:#9aa0ab;--blue:#4fa3e3;--gold:#e0b13a;--red:#e0505a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--font:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--align:center;--fs-main:22px;--fs-body:14px;color-scheme:dark;--bg:#14161c;--panel:#1c1f28;--panel2:#23262f;--border:#333744;--text:#f2f3f5;--muted:#9aa0ab;--blue:#4fa3e3;--gold:#e0b13a;--red:#e0505a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);padding:20px}
@@ -35,9 +35,9 @@ button{cursor:pointer}
 .imgbox.main{width:fit-content;max-width:100%;min-width:240px;margin:0 auto}
 .imgbox.main img{width:auto;max-width:100%;max-height:680px}
 .imgbox.edit{cursor:pointer;outline:1px dashed var(--border);outline-offset:2px}
-.card h2{margin:14px 0 6px;font-size:22px}
+.card h2{margin:0 0 12px;font-size:var(--fs-main);line-height:1.3}
 .tag{display:inline-block;background:#3a3020;color:var(--gold);font-size:12px;border-radius:5px;padding:2px 8px;margin-bottom:8px;min-width:30px}
-.memo{white-space:pre-wrap;line-height:1.7;color:var(--text);font-size:14.5px;min-height:24px}
+.memo{white-space:pre-wrap;line-height:1.7;color:var(--text);font-size:var(--fs-body);min-height:24px}
 .ed{outline:none;border-radius:4px}
 .ed:hover,.ed:focus{background:var(--panel2)}
 .ed:empty:before{content:attr(data-ph);color:var(--muted)}
@@ -46,11 +46,11 @@ button{cursor:pointer}
 .xb{flex:1 1 0;min-width:0;display:flex;gap:10px;align-items:flex-start}
 .xb .imgbox{flex:0 0 50%;width:50%}
 .xb .side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-self:stretch}
-.xb .memo{flex:1;min-height:80px;margin:0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);font-size:14px;overflow-wrap:anywhere}
+.xb .memo{flex:1;min-height:80px;margin:0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);font-size:var(--fs-body);overflow-wrap:anywhere}
 .rowx.stack .xb{flex-direction:column;gap:8px}
 .rowx.stack .xb .imgbox{flex:none;width:100%}
 .rowx.stack .xb .side{width:100%;align-self:stretch}
-.rowx.stack .xb .memo{min-height:60px;font-size:13px;padding:8px}
+.rowx.stack .xb .memo{min-height:60px;padding:8px}
 .xright{flex:0 0 40px;align-self:stretch;min-height:60px;border:1px dashed var(--border);background:var(--panel2);color:var(--muted);border-radius:10px;font-size:12px;padding:4px;line-height:1.3}
 @media(max-width:600px){.rowx{flex-wrap:wrap}.xb{flex:1 1 45%}.rowx.stack .xb{flex:1 1 45%}.xright{flex:1 1 100%;min-height:36px}}
 .rowsec{margin-bottom:6px}
@@ -63,7 +63,7 @@ button{cursor:pointer}
 .mtool{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:11.5px;color:var(--muted);margin-top:8px}
 .imgbox.main.sized{min-width:0}
 .imgbox.main.sized img{width:100%;max-height:none}
-.divx{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:13px}
+.divx{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:var(--fs-body)}
 .divx:before,.divx:after{content:"";flex:1;height:1px;background:var(--border)}
 .divx.nolab{gap:0}
 .divx.nolab span{display:none}
@@ -73,6 +73,8 @@ button{cursor:pointer}
 .addrow .xadd{margin-top:0;flex:1}
 #fab-save{display:none;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:90;padding:10px 18px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .tools label{display:inline-flex;align-items:center;gap:5px;color:var(--text)}
+.tools input[type=range]{padding:0;width:90px}
+.tools b{font-weight:400;color:var(--muted);min-width:22px}
 .tools select{padding:3px 6px;font-size:11.5px}
 .xdel{margin-top:6px;padding:3px 10px;font-size:11px;background:var(--red);color:#fff;border:none}
 .xadd{display:block;width:100%;margin-top:16px;padding:10px;border:1px dashed var(--border);background:var(--panel2);color:var(--muted);font-size:13px;border-radius:10px}
@@ -124,6 +126,8 @@ button{cursor:pointer}
     <button id="t-cat-del">카테고리 삭제</button>
     <button id="t-title">사이트 제목</button>
     <label>글꼴 <select id="t-font"></select></label>
+    <label>대표 글자 <input type="range" id="t-fsm" min="14" max="60" step="1"><b id="t-fsm-v"></b></label>
+    <label>내용 글자 <input type="range" id="t-fsb" min="10" max="40" step="1"><b id="t-fsb-v"></b></label>
     <label>글자 정렬 <select id="t-align"><option value="center">가운데</option><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label>
     <button id="t-backup">백업 저장</button>
     <button id="t-restore">백업 불러오기</button>
@@ -136,8 +140,6 @@ button{cursor:pointer}
   <h3>새 항목 추가</h3>
   <select id="a-cat"></select>
   <input id="a-name" placeholder="이름">
-  <input id="a-tag" placeholder="태그 (선택)">
-  <textarea id="a-memo" placeholder="메모 (선택)"></textarea>
   <input id="a-file" type="file" accept="image/*">
   <div class="err" id="a-err"></div>
   <div class="acts"><button id="a-cancel">취소</button><button class="pill on" id="a-ok">추가</button></div>
@@ -170,11 +172,15 @@ function save(){var ok=lset(KEY,JSON.stringify(S.data));if(!ok)toast('저장 공
 var FONTS=['Jua','Noto Sans KR','Noto Serif KR','Nanum Gothic','Nanum Myeongjo','Gothic A1','Do Hyeon','Black Han Sans','Gaegu','Gowun Dodum','Gowun Batang','Single Day','Hi Melody','Nanum Pen Script'];
 var SYS='"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 $('t-font').innerHTML='<option value="system">시스템 기본</option>'+FONTS.map(function(f){return '<option value="'+f+'" style="font-family:\''+f+'\'">'+f+'</option>'}).join('');
-function stl(){var o=S.data.style=S.data.style||{};if(!o.font)o.font='Jua';if(!o.align)o.align='center';return o}
+function stl(){var o=S.data.style=S.data.style||{};if(!o.font)o.font='Jua';if(!o.align)o.align='center';if(!o.fsMain)o.fsMain=22;if(!o.fsBody)o.fsBody=14;return o}
 function applyStyle(){var o=stl(),r=document.documentElement.style;
-  r.setProperty('--font',o.font==='system'?SYS:'"'+o.font+'",'+SYS);r.setProperty('--align',o.align);
+  r.setProperty('--font',o.font==='system'?SYS:'"'+o.font+'",'+SYS);r.setProperty('--align',o.align);r.setProperty('--fs-main',o.fsMain+'px');r.setProperty('--fs-body',o.fsBody+'px');
+  $('t-fsm').value=o.fsMain;$('t-fsm-v').textContent=o.fsMain;$('t-fsb').value=o.fsBody;$('t-fsb-v').textContent=o.fsBody;
   $('t-font').value=o.font;$('t-align').value=o.align}
 $('t-font').onchange=function(){stl().font=this.value;applyStyle();save()};
+var fst;
+$('t-fsm').oninput=function(){stl().fsMain=+this.value;applyStyle();clearTimeout(fst);fst=setTimeout(save,400)};
+$('t-fsb').oninput=function(){stl().fsBody=+this.value;applyStyle();clearTimeout(fst);fst=setTimeout(save,400)};
 $('t-align').onchange=function(){stl().align=this.value;applyStyle();save()};
 $('fab-save').onclick=function(){
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -272,7 +278,7 @@ function extraHtml(it,edit){
     }).join('');
     if(!cells&&!edit)return '';
     var w=row.w||100;
-    var tool=edit?'<div class="rtool"><label>줄 크기 <input type="range" min="30" max="100" step="5" value="'+w+'" data-rw="'+r+'"><b>'+w+'%</b></label><button type="button" data-dv="'+r+':up">▲ 위에 구분선</button><button type="button" data-dv="'+r+':down">▼ 아래에 구분선</button></div>':'';
+    var tool=edit?'<div class="rtool"><label>줄 크기 <input type="range" min="30" max="100" step="1" value="'+w+'" data-rw="'+r+'"><b>'+w+'%</b></label><button type="button" data-ro="'+r+'">원본 크기</button><button type="button" data-dv="'+r+':up">▲ 위에 구분선</button><button type="button" data-dv="'+r+':down">▼ 아래에 구분선</button></div>':'';
     var add=(edit&&row.cells.length<MAXX)?'<button type="button" class="xright" data-xr="'+r+'" title="이 줄 오른쪽에 사진 추가">+<br>→</button>':'';
     return '<div class="rowsec">'+tool+'<div class="rowx'+(row.cells.length>=4?' stack':'')+'"'+(w<100?' style="width:'+w+'%"':'')+'>'+cells+add+'</div></div>';
   }).join('');
@@ -282,11 +288,10 @@ function extraHtml(it,edit){
 function cardHtml(it,edit){
   var img=it.img?'<img src="'+it.img+'" alt="">':'<div class="ph">'+(edit?'이미지를 눌러 추가':'이미지 없음')+'</div>';
   var mw=it.mainW;
-  var mtool=edit?'<div class="mtool"><label>대표 사진 크기 <input type="range" id="mw" min="20" max="100" step="5" value="'+(mw||60)+'"><b id="mw-v">'+(mw?mw+'%':'자동')+'</b></label><button type="button" id="mw-auto">자동</button></div>':'';
-  return '<div class="card" id="card"><div class="imgbox main'+(mw?' sized':'')+(edit?' edit':'')+'" id="imgbox"'+(mw?' style="width:'+mw+'%"':'')+'>'+img+'</div>'+mtool+
+  var mtool=edit?'<div class="mtool"><label>대표 사진 크기 <input type="range" id="mw" min="20" max="100" step="1" value="'+(mw||60)+'"><b id="mw-v">'+(mw?mw+'%':'자동')+'</b></label><button type="button" id="mw-orig">원본 크기</button><button type="button" id="mw-auto">자동</button></div>':'';
+  return '<div class="card" id="card">'+
     '<h2'+(edit?' class="ed" contenteditable="true" data-f="name" data-ph="이름"':'')+'>'+esc(it.name)+'</h2>'+
-    (edit||it.tag?'<div class="tag'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-f="tag" data-ph="태그"':'')+'>'+esc(it.tag)+'</div>':'')+
-    '<div class="memo'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-f="memo" data-ph="메모"':'')+'>'+esc(it.memo)+'</div>'+extraHtml(it,edit)+'</div>';
+    '<div class="imgbox main'+(mw?' sized':'')+(edit?' edit':'')+'" id="imgbox"'+(mw?' style="width:'+mw+'%"':'')+'>'+img+'</div>'+mtool+extraHtml(it,edit)+'</div>';
 }
 function renderCard(){
   var v=$('viewer'),it=curItem();
@@ -304,6 +309,16 @@ function renderCard(){
   $('imgbox').onclick=function(){S.swapIdx=null;$('swap-file').click()};
   var xt;
   $('mw').oninput=function(){var v=+this.value;it.mainW=v;var bx=$('imgbox');bx.classList.add('sized');bx.style.width=v+'%';$('mw-v').textContent=v+'%';clearTimeout(xt);xt=setTimeout(save,400)};
+  $('mw-orig').onclick=function(){
+    var im=$('imgbox').querySelector('img');if(!im||!im.naturalWidth){toast('먼저 대표 사진을 추가해주세요.');return}
+    var inner=$('card').clientWidth-34;it.mainW=Math.max(20,Math.min(100,Math.round(im.naturalWidth/inner*100)));
+    save();renderCard();toast('대표 사진을 원본 크기에 맞췄어요 ('+it.mainW+'%)')};
+  v.querySelectorAll('[data-ro]').forEach(function(b){b.onclick=function(){
+    var row=it.rows[+b.dataset.ro],sec=b.closest('.rowsec'),n=row.cells.length,total=0;
+    sec.querySelectorAll('.xb').forEach(function(xb){var im=xb.querySelector('img'),nw=(im&&im.naturalWidth)||200;total+=n>=4?nw:2*nw});
+    total+=12*(n-1);
+    var inner=$('card').clientWidth-34;row.w=Math.max(30,Math.min(100,Math.round(total/inner*100)));
+    save();renderCard();toast('이 줄을 원본 크기에 맞췄어요 ('+row.w+'%)')}});
   $('mw-auto').onclick=function(){delete it.mainW;save();renderCard()};
   v.querySelectorAll('[data-xi]').forEach(function(el){el.onclick=function(){S.swapIdx=el.dataset.xi;$('swap-file').click()}});
   v.querySelectorAll('[data-xm]').forEach(function(el){
@@ -362,7 +377,7 @@ $('t-title').onclick=function(){var n=(prompt('사이트 제목',S.data.title)||
 $('t-add').onclick=function(){
   if(!S.data.cats.length){alert('먼저 카테고리를 만들어주세요.');return}
   $('a-cat').innerHTML=S.data.cats.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===S.cat?' selected':'')+'>'+esc(c.name)+'</option>'}).join('');
-  ['a-name','a-tag','a-memo'].forEach(function(i){$(i).value=''});$('a-file').value='';$('a-err').textContent='';
+  ['a-name'].forEach(function(i){$(i).value=''});$('a-file').value='';$('a-err').textContent='';
   $('add-ov').style.display='flex';
 };
 $('a-cancel').onclick=function(){$('add-ov').style.display='none'};
@@ -370,7 +385,7 @@ $('a-ok').onclick=function(){
   var name=$('a-name').value.trim(),f=$('a-file').files[0];
   if(!name){$('a-err').textContent='이름을 입력해주세요.';return}
   function fin(img){
-    var it={id:uid(),cat:$('a-cat').value,name:name,tag:$('a-tag').value.trim(),memo:$('a-memo').value,img:img||''};
+    var it={id:uid(),cat:$('a-cat').value,name:name,tag:'',memo:'',img:img||''};
     S.data.items.push(it);S.cat=it.cat;S.cur=it.id;save();
     $('add-ov').style.display='none';renderMenu();renderCard();
   }
