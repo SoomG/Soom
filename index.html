@@ -1,12 +1,208 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>내 블로그</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게임 기록실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --text:#1a1d27; --muted:#667085;
+  --line:#dde2ec; --accent:#3d5fd0; --accent-ink:#ffffff;
+  --done:#2f8a5b; --playing:#b7791f; --dropped:#8a8f9c;
+}
+:root[data-theme="dark"]{
+  --bg:#12141c; --surface:#1b1f2b; --text:#e6e8ef; --muted:#8b93a7;
+  --line:#2a3041; --accent:#8fb4ff; --accent-ink:#12141c;
+  --done:#6fd39d; --playing:#f0b95a; --dropped:#7d8496;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:'Noto Sans KR',-apple-system,'Malgun Gothic',sans-serif;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:48px 0 20px}
+h1{margin:0;font-size:clamp(28px,5vw,40px);letter-spacing:-.02em;line-height:1.2}
+.sub{margin:8px 0 0;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 auto}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--text);
+  padding:6px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+input[type=search]{border:1px solid var(--line);background:var(--surface);color:var(--text);
+  padding:8px 12px;border-radius:8px;font:inherit;font-size:14px;width:180px}
+.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);
+  padding:8px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{padding:18px 0 4px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding:12px 0 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column}
+.card:hover{border-color:var(--accent)}
+.cover{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;
+  font-size:64px;font-weight:700;color:rgba(255,255,255,.92);background-size:cover;background-position:center}
+.info{padding:12px 14px 14px}
+.title{font-weight:700;font-size:16px;margin:0 0 2px;word-break:keep-all}
+.meta{color:var(--muted);font-size:13px;margin:0}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}
+.st{font-weight:500}
+.st.done{color:var(--done)} .st.playing{color:var(--playing)} .st.dropped{color:var(--dropped)}
+.stars{letter-spacing:1px;color:var(--playing)}
+.empty{grid-column:1/-1;color:var(--muted);padding:40px 0;text-align:center}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);
+  padding:0;width:min(560px,92vw);max-height:88vh}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.d-cover{aspect-ratio:16/8}
+.d-body{padding:20px 22px 24px}
+.d-body h2{margin:0 0 4px;font-size:22px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0;font-size:14px}
+dt{color:var(--muted)} dd{margin:0}
+.memo{white-space:pre-wrap;border-top:1px solid var(--line);padding-top:14px;margin:0;font-size:15px}
+.close{float:right;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:12px 16px}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}
+@media (max-width:520px){input[type=search]{width:100%}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.cover{font-size:44px}}
+</style>
 </head>
 <body>
-  <h1>내 블로그에 오신 걸 환영합니다</h1>
-  <p>첫 번째 글이 곧 올라올 예정이에요.</p>
+<header class="wrap">
+  <h1>게임 기록실</h1>
+  <p class="sub">내가 플레이한 게임을 모아두는 소장용 아카이브</p>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="chips" id="chips"></div>
+    <input type="search" id="q" placeholder="제목·장르 검색" aria-label="검색">
+    <button class="theme" id="theme" type="button">다크 모드</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer class="wrap">내 게임 기록 · 개인 소장용</footer>
+
+<dialog id="dlg">
+  <button class="close" id="close" type="button">닫기</button>
+  <div id="dbody"></div>
+</dialog>
+
+<script>
+/* ===== 게임 추가 방법 =====
+   아래 GAMES 안에 { ... }, 한 덩어리를 복사해서 붙여넣고 내용만 바꾸세요.
+   status: "클리어" / "플레이중" / "하차" 중 하나
+   rating: 1~5 (숫자)
+   image: 표지 이미지 경로 (없으면 "" 로 두면 글자 표지가 자동으로 생겨요)
+   이미지는 저장소에 images 폴더를 만들어 올리고 "images/파일이름.jpg" 처럼 적으세요. */
+const GAMES = [
+  {
+    title: "샘플 게임 A",
+    platform: "PC",
+    genre: "RPG",
+    status: "클리어",
+    rating: 5,
+    hours: 120,
+    period: "2025.03 ~ 2025.06",
+    image: "",
+    memo: "여기에 이 게임에 대한 메모를 적어요.\n줄바꿈도 그대로 보여요."
+  },
+  {
+    title: "샘플 게임 B",
+    platform: "모바일",
+    genre: "수집형",
+    status: "플레이중",
+    rating: 4,
+    hours: 300,
+    period: "2024.11 ~",
+    image: "",
+    memo: "덱 구성, 육성 팁, 이벤트 기록 등을 자유롭게 정리해보세요."
+  }
+];
+
+const STATUSES = ["전체", "클리어", "플레이중", "하차"];
+const cls = {"클리어":"done","플레이중":"playing","하차":"dropped"};
+let status = "전체", query = "";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function hue(t){ let h=0; for(const c of t) h=(h*31+c.charCodeAt(0))%360; return h; }
+function coverStyle(g){
+  if(g.image) return `background-image:url('${esc(g.image)}')`;
+  const h = hue(g.title);
+  return `background:linear-gradient(135deg,hsl(${h} 45% 42%),hsl(${(h+40)%360} 50% 30%))`;
+}
+function coverText(g){ return g.image ? "" : esc(g.title.trim().charAt(0)); }
+function stars(n){ n=Math.max(0,Math.min(5,+n||0)); return "★".repeat(n)+"☆".repeat(5-n); }
+
+function renderChips(){
+  $("chips").innerHTML = STATUSES.map(s =>
+    `<button class="chip" type="button" aria-pressed="${s===status}" data-s="${s}">${s}</button>`).join("");
+}
+
+function render(){
+  const q = query.trim().toLowerCase();
+  const list = GAMES.filter(g =>
+    (status==="전체" || g.status===status) &&
+    (!q || (g.title+" "+g.genre+" "+g.platform).toLowerCase().includes(q)));
+  $("count").textContent = `전체 ${GAMES.length}개 중 ${list.length}개 표시`;
+  $("grid").innerHTML = list.length ? list.map(g => {
+    const i = GAMES.indexOf(g);
+    return `<button class="card" type="button" data-i="${i}">
+      <div class="cover" style="${coverStyle(g)}">${coverText(g)}</div>
+      <div class="info">
+        <p class="title">${esc(g.title)}</p>
+        <p class="meta">${esc(g.platform)} · ${esc(g.genre)}</p>
+        <div class="row"><span class="st ${cls[g.status]||""}">${esc(g.status)}</span><span class="stars">${stars(g.rating)}</span></div>
+      </div></button>`;
+  }).join("") : `<p class="empty">조건에 맞는 게임이 없어요. 필터나 검색어를 바꿔 보세요.</p>`;
+}
+
+function openDetail(i){
+  const g = GAMES[i];
+  $("dbody").innerHTML = `
+    <div class="cover d-cover" style="${coverStyle(g)}">${coverText(g)}</div>
+    <div class="d-body">
+      <h2>${esc(g.title)}</h2>
+      <p class="meta">${esc(g.platform)} · ${esc(g.genre)}</p>
+      <dl>
+        <dt>상태</dt><dd class="st ${cls[g.status]||""}">${esc(g.status)}</dd>
+        <dt>평점</dt><dd class="stars">${stars(g.rating)}</dd>
+        <dt>플레이 시간</dt><dd>${esc(g.hours)}시간</dd>
+        <dt>플레이 기간</dt><dd>${esc(g.period)}</dd>
+      </dl>
+      <p class="memo">${esc(g.memo)}</p>
+    </div>`;
+  $("dlg").showModal();
+}
+
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-s]"); if(!b) return;
+  status = b.dataset.s; renderChips(); render();
+});
+$("q").addEventListener("input", e => { query = e.target.value; render(); });
+$("grid").addEventListener("click", e => {
+  const c = e.target.closest("[data-i]"); if(c) openDetail(+c.dataset.i);
+});
+$("close").addEventListener("click", () => $("dlg").close());
+$("dlg").addEventListener("click", e => { if(e.target === $("dlg")) $("dlg").close(); });
+
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $("theme").textContent = t==="dark" ? "라이트 모드" : "다크 모드";
+  try{ localStorage.setItem("theme", t); }catch(e){}
+}
+$("theme").addEventListener("click", () =>
+  setTheme(document.documentElement.dataset.theme==="dark" ? "light" : "dark"));
+
+let saved = null;
+try{ saved = localStorage.getItem("theme"); }catch(e){}
+setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+renderChips(); render();
+</script>
 </body>
 </html>
