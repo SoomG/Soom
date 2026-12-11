@@ -10,12 +10,12 @@
 :root{
   --bg:#f2f4f8; --surface:#ffffff; --text:#1a1d27; --muted:#667085;
   --line:#dde2ec; --accent:#3d5fd0; --accent-ink:#ffffff;
-  --done:#2f8a5b; --playing:#b7791f; --dropped:#8a8f9c;
+  --done:#2f8a5b; --playing:#b7791f; --dropped:#8a8f9c; --danger:#c0392b;
 }
 :root[data-theme="dark"]{
   --bg:#12141c; --surface:#1b1f2b; --text:#e6e8ef; --muted:#8b93a7;
   --line:#2a3041; --accent:#8fb4ff; --accent-ink:#12141c;
-  --done:#6fd39d; --playing:#f0b95a; --dropped:#7d8496;
+  --done:#6fd39d; --playing:#f0b95a; --dropped:#7d8496; --danger:#ff7b6b;
 }
 *{box-sizing:border-box}
 html{scroll-padding-top:70px}
@@ -31,10 +31,15 @@ h1{margin:0;font-size:clamp(28px,5vw,40px);letter-spacing:-.02em;line-height:1.2
 .chip{border:1px solid var(--line);background:var(--surface);color:var(--text);
   padding:6px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-input[type=search]{border:1px solid var(--line);background:var(--surface);color:var(--text);
-  padding:8px 12px;border-radius:8px;font:inherit;font-size:14px;width:180px}
-.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);
-  padding:8px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+input,select,textarea{border:1px solid var(--line);background:var(--surface);color:var(--text);
+  padding:8px 12px;border-radius:8px;font:inherit;font-size:14px;width:100%}
+input[type=search]{width:180px}
+.btn,.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);
+  padding:8px 14px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:wait}
+[hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .count{padding:18px 0 4px;color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding:12px 0 60px}
@@ -60,8 +65,17 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0;font-size:14px}
 dt{color:var(--muted)} dd{margin:0}
 .memo{white-space:pre-wrap;border-top:1px solid var(--line);padding-top:14px;margin:0;font-size:15px}
+.acts{display:flex;gap:8px;margin-top:18px}
 .close{float:right;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:12px 16px}
-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}
+.form{padding:22px}
+.form h2{margin:0 0 14px;font-size:20px}
+.form label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form textarea{min-height:110px;resize:vertical}
+.msg{font-size:13px;color:var(--muted);min-height:20px;margin:12px 0 0}
+.help{font-size:13px;color:var(--muted);margin:0 0 12px}
+footer{border-top:1px solid var(--line);padding:24px 20px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between}
+.link{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
 @media (max-width:520px){input[type=search]{width:100%}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.cover{font-size:44px}}
 </style>
 </head>
@@ -75,6 +89,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
   <div class="wrap">
     <div class="chips" id="chips"></div>
     <input type="search" id="q" placeholder="제목·장르 검색" aria-label="검색">
+    <button class="btn primary" id="add" type="button" hidden>+ 게임 추가</button>
     <button class="theme" id="theme" type="button">다크 모드</button>
   </div>
 </div>
@@ -84,66 +99,117 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
   <div class="grid" id="grid"></div>
 </main>
 
-<footer class="wrap">내 게임 기록 · 개인 소장용</footer>
+<footer class="wrap">
+  <span>내 게임 기록 · 개인 소장용</span>
+  <button class="link" id="adm" type="button">관리자</button>
+</footer>
 
 <dialog id="dlg">
   <button class="close" id="close" type="button">닫기</button>
   <div id="dbody"></div>
 </dialog>
 
-<script>
-/* ===== 게임 추가 방법 =====
-   아래 GAMES 안에 { ... }, 한 덩어리를 복사해서 붙여넣고 내용만 바꾸세요.
-   status: "클리어" / "플레이중" / "하차" 중 하나
-   rating: 1~5 (숫자)
-   image: 표지 이미지 경로 (없으면 "" 로 두면 글자 표지가 자동으로 생겨요)
-   이미지는 저장소에 images 폴더를 만들어 올리고 "images/파일이름.jpg" 처럼 적으세요. */
-const GAMES = [
-  {
-    title: "샘플 게임 A",
-    platform: "PC",
-    genre: "RPG",
-    status: "클리어",
-    rating: 5,
-    hours: 120,
-    period: "2025.03 ~ 2025.06",
-    image: "",
-    memo: "여기에 이 게임에 대한 메모를 적어요.\n줄바꿈도 그대로 보여요."
-  },
-  {
-    title: "샘플 게임 B",
-    platform: "모바일",
-    genre: "수집형",
-    status: "플레이중",
-    rating: 4,
-    hours: 300,
-    period: "2024.11 ~",
-    image: "",
-    memo: "덱 구성, 육성 팁, 이벤트 기록 등을 자유롭게 정리해보세요."
-  }
-];
+<dialog id="tdlg">
+  <form class="form" id="tform">
+    <h2>관리자 로그인</h2>
+    <p class="help">GitHub에서 만든 토큰을 붙여넣으세요. 이 브라우저에만 저장되고, 공용 PC에서는 사용 후 로그아웃하세요.</p>
+    <label for="t_in">GitHub 토큰</label>
+    <input type="password" id="t_in" autocomplete="off" required>
+    <p class="msg" id="t_msg"></p>
+    <div class="acts"><button class="btn primary" type="submit">로그인</button><button class="btn" type="button" id="t_cancel">취소</button></div>
+  </form>
+</dialog>
 
+<dialog id="fdlg">
+  <form class="form" id="form">
+    <h2 id="f_h">게임 추가</h2>
+    <label for="f_title">제목</label><input id="f_title" required>
+    <div class="two">
+      <div><label for="f_platform">플랫폼</label><input id="f_platform" placeholder="PC / 모바일 / 콘솔"></div>
+      <div><label for="f_genre">장르</label><input id="f_genre" placeholder="RPG, 수집형 등"></div>
+      <div><label for="f_status">상태</label>
+        <select id="f_status"><option>클리어</option><option>플레이중</option><option>하차</option></select></div>
+      <div><label for="f_rating">평점</label>
+        <select id="f_rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+      <div><label for="f_hours">플레이 시간(시간)</label><input id="f_hours" type="number" min="0" value="0"></div>
+      <div><label for="f_period">플레이 기간</label><input id="f_period" placeholder="2025.03 ~ 2025.06"></div>
+    </div>
+    <label for="f_image">표지 이미지 (선택)</label><input id="f_image" type="file" accept="image/*">
+    <label for="f_memo">메모</label><textarea id="f_memo"></textarea>
+    <p class="msg" id="f_msg"></p>
+    <div class="acts"><button class="btn primary" type="submit" id="f_save">저장</button><button class="btn" type="button" id="f_cancel">취소</button></div>
+  </form>
+</dialog>
+
+<script>
+/* ===== 설정: 내 GitHub 저장소 정보 (바꿀 일이 거의 없어요) ===== */
+const CFG = { owner:"SoomG", repo:"Soom", branch:"main", path:"games.json" };
+
+const API = `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/`;
 const STATUSES = ["전체", "클리어", "플레이중", "하차"];
 const cls = {"클리어":"done","플레이중":"playing","하차":"dropped"};
-let status = "전체", query = "";
+let GAMES = [], status = "전체", query = "", editId = null, editImage = "";
+let token = ""; try{ token = localStorage.getItem("gh_token") || ""; }catch(e){}
+const admin = () => !!token;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+/* ---------- GitHub 저장 ---------- */
+const H = () => ({ Accept:"application/vnd.github+json", Authorization:"Bearer "+token });
+const toB64 = s => { let b=""; new TextEncoder().encode(s).forEach(x => b+=String.fromCharCode(x)); return btoa(b); };
+const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")), c => c.charCodeAt(0)));
+async function errMsg(r){
+  if(r.status===401) return "토큰이 올바르지 않거나 만료됐어요.";
+  if(r.status===403||r.status===404) return "권한이 없어요. 토큰의 Contents 권한(Read and write)과 저장소 선택을 확인하세요.";
+  if(r.status===409||r.status===422) return "다른 변경과 겹쳤어요. 새로고침 후 다시 시도하세요.";
+  try{ return (await r.json()).message; }catch(e){ return "오류 "+r.status; }
+}
+async function ghGet(p){
+  const r = await fetch(`${API}${p}?ref=${CFG.branch}&t=${Date.now()}`, {headers:H()});
+  if(r.status===404) return null;
+  if(!r.ok) throw new Error(await errMsg(r));
+  return r.json();
+}
+async function ghPut(p, b64, sha, message){
+  const body = {message, content:b64, branch:CFG.branch}; if(sha) body.sha = sha;
+  const r = await fetch(API+p, {method:"PUT", headers:H(), body:JSON.stringify(body)});
+  if(!r.ok) throw new Error(await errMsg(r));
+}
+async function mutate(fn, message){
+  const f = await ghGet(CFG.path);
+  let arr = f ? JSON.parse(fromB64(f.content)) : [];
+  arr = fn(arr);
+  await ghPut(CFG.path, toB64(JSON.stringify(arr, null, 2)), f && f.sha, message);
+  GAMES = arr; render();
+}
+function shrink(file){ // 표지 이미지를 가로 800px 이하 JPG로 줄여요
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 800/img.width), c = document.createElement("canvas");
+      c.width = img.width*s; c.height = img.height*s;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL("image/jpeg", .85).split(",")[1]);
+    };
+    img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ---------- 화면 ---------- */
 function hue(t){ let h=0; for(const c of t) h=(h*31+c.charCodeAt(0))%360; return h; }
 function coverStyle(g){
   if(g.image) return `background-image:url('${esc(g.image)}')`;
   const h = hue(g.title);
   return `background:linear-gradient(135deg,hsl(${h} 45% 42%),hsl(${(h+40)%360} 50% 30%))`;
 }
-function coverText(g){ return g.image ? "" : esc(g.title.trim().charAt(0)); }
-function stars(n){ n=Math.max(0,Math.min(5,+n||0)); return "★".repeat(n)+"☆".repeat(5-n); }
+const coverText = g => g.image ? "" : esc(g.title.trim().charAt(0));
+const stars = n => { n=Math.max(0,Math.min(5,+n||0)); return "★".repeat(n)+"☆".repeat(5-n); };
 
 function renderChips(){
   $("chips").innerHTML = STATUSES.map(s =>
     `<button class="chip" type="button" aria-pressed="${s===status}" data-s="${s}">${s}</button>`).join("");
 }
-
 function render(){
   const q = query.trim().toLowerCase();
   const list = GAMES.filter(g =>
@@ -159,9 +225,10 @@ function render(){
         <p class="meta">${esc(g.platform)} · ${esc(g.genre)}</p>
         <div class="row"><span class="st ${cls[g.status]||""}">${esc(g.status)}</span><span class="stars">${stars(g.rating)}</span></div>
       </div></button>`;
-  }).join("") : `<p class="empty">조건에 맞는 게임이 없어요. 필터나 검색어를 바꿔 보세요.</p>`;
+  }).join("") : `<p class="empty">${GAMES.length ? "조건에 맞는 게임이 없어요. 필터나 검색어를 바꿔 보세요." : "아직 기록이 없어요. 관리자 로그인 후 첫 게임을 추가해 보세요."}</p>`;
+  $("add").hidden = !admin();
+  $("adm").textContent = admin() ? "관리자 로그아웃" : "관리자";
 }
-
 function openDetail(i){
   const g = GAMES[i];
   $("dbody").innerHTML = `
@@ -176,20 +243,84 @@ function openDetail(i){
         <dt>플레이 기간</dt><dd>${esc(g.period)}</dd>
       </dl>
       <p class="memo">${esc(g.memo)}</p>
+      ${admin() ? `<div class="acts"><button class="btn" type="button" data-edit="${i}">수정</button><button class="btn danger" type="button" data-del="${i}">삭제</button></div>` : ""}
     </div>`;
   $("dlg").showModal();
 }
+function openForm(g){
+  editId = g ? g.id : null; editImage = g ? (g.image||"") : "";
+  $("f_h").textContent = g ? "게임 수정" : "게임 추가";
+  $("f_title").value = g?.title || ""; $("f_platform").value = g?.platform || "";
+  $("f_genre").value = g?.genre || ""; $("f_status").value = g?.status || "클리어";
+  $("f_rating").value = g?.rating || 5; $("f_hours").value = g?.hours ?? 0;
+  $("f_period").value = g?.period || ""; $("f_memo").value = g?.memo || "";
+  $("f_image").value = ""; $("f_msg").textContent = "";
+  $("fdlg").showModal();
+}
 
+/* ---------- 이벤트 ---------- */
 $("chips").addEventListener("click", e => {
   const b = e.target.closest("[data-s]"); if(!b) return;
   status = b.dataset.s; renderChips(); render();
 });
 $("q").addEventListener("input", e => { query = e.target.value; render(); });
-$("grid").addEventListener("click", e => {
-  const c = e.target.closest("[data-i]"); if(c) openDetail(+c.dataset.i);
-});
+$("grid").addEventListener("click", e => { const c = e.target.closest("[data-i]"); if(c) openDetail(+c.dataset.i); });
 $("close").addEventListener("click", () => $("dlg").close());
 $("dlg").addEventListener("click", e => { if(e.target === $("dlg")) $("dlg").close(); });
+$("add").addEventListener("click", () => openForm(null));
+$("f_cancel").addEventListener("click", () => $("fdlg").close());
+$("t_cancel").addEventListener("click", () => $("tdlg").close());
+
+$("dbody").addEventListener("click", async e => {
+  const ed = e.target.closest("[data-edit]"), de = e.target.closest("[data-del]");
+  if(ed){ const g = GAMES[+ed.dataset.edit]; $("dlg").close(); openForm(g); }
+  if(de){
+    const g = GAMES[+de.dataset.del];
+    if(!confirm(`'${g.title}'을(를) 삭제할까요?`)) return;
+    de.disabled = true; de.textContent = "삭제 중...";
+    try{ await mutate(a => a.filter(x => x.id !== g.id), "Delete "+g.title); $("dlg").close(); }
+    catch(err){ alert("삭제 실패: "+err.message); de.disabled = false; de.textContent = "삭제"; }
+  }
+});
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("f_save"), msg = $("f_msg");
+  btn.disabled = true; msg.textContent = "저장 중... (몇 초 걸려요)";
+  try{
+    const g = { id: editId || String(Date.now()), title: $("f_title").value.trim(),
+      platform: $("f_platform").value.trim(), genre: $("f_genre").value.trim(),
+      status: $("f_status").value, rating: +$("f_rating").value, hours: +$("f_hours").value || 0,
+      period: $("f_period").value.trim(), image: editImage, memo: $("f_memo").value };
+    const file = $("f_image").files[0];
+    if(file){
+      const name = "images/"+Date.now()+".jpg";
+      await ghPut(name, await shrink(file), null, "Add cover image");
+      g.image = name;
+    }
+    await mutate(a => { const i = a.findIndex(x => x.id === g.id); if(i>=0) a[i] = g; else a.unshift(g); return a; },
+      (editId ? "Update " : "Add ") + g.title);
+    $("fdlg").close();
+  }catch(err){ msg.textContent = "저장 실패: "+err.message; }
+  btn.disabled = false;
+});
+
+$("adm").addEventListener("click", () => {
+  if(admin()){
+    token = ""; try{ localStorage.removeItem("gh_token"); }catch(e){}
+    render();
+  } else { $("t_in").value = ""; $("t_msg").textContent = ""; $("tdlg").showModal(); }
+});
+$("tform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = $("t_in").value.trim(), msg = $("t_msg"); msg.textContent = "확인 중...";
+  try{
+    const r = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}`, {headers:{Authorization:"Bearer "+t}});
+    if(!r.ok) throw new Error(r.status===401 ? "토큰이 올바르지 않아요." : "저장소에 접근할 수 없어요.");
+    token = t; try{ localStorage.setItem("gh_token", t); }catch(e){}
+    $("tdlg").close(); render();
+  }catch(err){ msg.textContent = err.message; }
+});
 
 function setTheme(t){
   document.documentElement.dataset.theme = t;
@@ -199,10 +330,10 @@ function setTheme(t){
 $("theme").addEventListener("click", () =>
   setTheme(document.documentElement.dataset.theme==="dark" ? "light" : "dark"));
 
-let saved = null;
-try{ saved = localStorage.getItem("theme"); }catch(e){}
+let saved = null; try{ saved = localStorage.getItem("theme"); }catch(e){}
 setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 renderChips(); render();
+fetch(CFG.path+"?t="+Date.now()).then(r => r.ok ? r.json() : []).then(d => { GAMES = d; render(); }).catch(() => render());
 </script>
 </body>
 </html>
