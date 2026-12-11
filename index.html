@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Soom's Game Archive</title>
+<title>게임 기록실</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -247,10 +247,16 @@ async function swapToken(pw, tk){
   await put("auth.json", t2b(JSON.stringify(a)), "Update token");
   AUTH = a;
 }
+const say = t => { const m = $("g_msg"); if(m) m.textContent = t; };
+window.addEventListener("unhandledrejection", e => say("오류: " + ((e.reason && e.reason.message) || e.reason || "알 수 없음")));
+window.addEventListener("error", e => say("오류: " + e.message));
 async function login(pw){
+  say("1/3 비밀번호 확인 중...");
   KEY = await mkKey(pw, b2u(AUTH.salt));
   try{ token = td.decode(await dec(b2u(AUTH.token))); }catch(e){ KEY = null; throw new Error("비밀번호가 틀렸어요."); }
+  say("2/3 데이터 불러오는 중...");
   const f = await ghGet(CFG.path);
+  say("3/3 데이터 여는 중...");
   GAMES = f ? await readJSON(f.content) : [];
 }
 const savePw = (pw, keep) => { try{ sessionStorage.setItem("pw", pw); if(keep) localStorage.setItem("pw", pw); }catch(e){} };
@@ -273,6 +279,7 @@ $("gform").addEventListener("submit", async e => {
   e.preventDefault();
   const pw = $("g_pw").value, tk = $("g_tk").value.trim(), msg = $("g_msg"), btn = $("g_btn");
   btn.disabled = true; msg.textContent = "확인 중... (몇 초 걸려요)";
+  const wd = setTimeout(() => { if(btn.disabled) msg.textContent += " 20초 넘게 걸리고 있어요. 이 문구를 알려주세요."; }, 20000);
   try{
     if(!AUTH){
       if(pw.length < 10) throw new Error("비밀번호는 10자 이상으로 정해주세요.");
@@ -286,8 +293,11 @@ $("gform").addEventListener("submit", async e => {
     await login(pw);
     savePw(pw, $("g_keep").checked);
     enter();
-  }catch(err){ msg.textContent = err.message; }
-  btn.disabled = false;
+  }catch(err){
+    console.error(err);
+    msg.textContent = err.message || `오류(${err.name || "알 수 없음"}): 데이터 파일을 열지 못했어요. 비밀번호가 바뀌었거나 파일이 손상됐을 수 있어요.`;
+  }
+  clearTimeout(wd); btn.disabled = false;
 });
 $("g_swap").addEventListener("click", () => { swap = !swap; $("g_msg").textContent = ""; gateUI(); });
 $("out").addEventListener("click", () => { clearPw(); location.reload(); });
