@@ -1,17 +1,5 @@
 [
   {
-    "id": "1",
-    "title": "샘플 게임 A",
-    "platform": "PC",
-    "genre": "RPG",
-    "status": "클리어",
-    "rating": 5,
-    "hours": 120,
-    "period": "2025.03 ~ 2025.06",
-    "image": "",
-    "memo": "여기에 이 게임에 대한 메모를 적어요.\n줄바꿈도 그대로 보여요."
-  },
-  {
     "id": "2",
     "title": "샘플 게임 B",
     "platform": "모바일",
