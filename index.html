@@ -39,6 +39,10 @@ button{cursor:pointer}
 .ed{outline:none;border-radius:4px}
 .ed:hover,.ed:focus{background:var(--panel2)}
 .ed:empty:before{content:attr(data-ph);color:var(--muted)}
+.extra{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.extra .memo{margin-top:8px}
+.xdel{margin-top:6px;padding:3px 10px;font-size:11px;background:var(--red);color:#fff;border:none}
+.xadd{display:block;width:100%;margin-top:16px;padding:10px;border:1px dashed var(--border);background:var(--panel2);color:var(--muted);font-size:13px;border-radius:10px}
 .empty{color:var(--muted);text-align:center;padding:60px 20px}
 .bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
 .bar button{padding:4px 10px;font-size:11.5px}
@@ -194,12 +198,21 @@ $('sel-item').onchange=function(){S.cur=this.value;renderCard()};
 
 /* ---- 카드 ---- */
 function curItem(){return S.data.items.find(function(i){return i.id===S.cur})}
+function extraHtml(it,edit){
+  return (it.extras||[]).map(function(x,i){
+    if(!edit&&!x.img&&!x.memo)return '';
+    var img=x.img?'<img src="'+x.img+'" alt="">':'<div class="ph">'+(edit?'이미지를 눌러 추가':'이미지 없음')+'</div>';
+    return '<div class="extra"><div class="imgbox'+(edit?' edit':'')+'" data-xi="'+i+'">'+img+'</div>'+
+      '<div class="memo'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-xm="'+i+'" data-ph="이 사진에 대한 메모"':'')+'>'+esc(x.memo)+'</div>'+
+      (edit?'<button type="button" class="xdel" data-xdel="'+i+'">× 이 사진 삭제</button>':'')+'</div>';
+  }).join('')+(edit?'<button type="button" class="xadd" id="x-add">+ 사진 추가</button>':'');
+}
 function cardHtml(it,edit){
   var img=it.img?'<img src="'+it.img+'" alt="">':'<div class="ph">'+(edit?'이미지를 눌러 추가':'이미지 없음')+'</div>';
   return '<div class="card" id="card"><div class="imgbox'+(edit?' edit':'')+'" id="imgbox">'+img+'</div>'+
     '<h2'+(edit?' class="ed" contenteditable="true" data-f="name" data-ph="이름"':'')+'>'+esc(it.name)+'</h2>'+
     (edit||it.tag?'<div class="tag'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-f="tag" data-ph="태그"':'')+'>'+esc(it.tag)+'</div>':'')+
-    '<div class="memo'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-f="memo" data-ph="메모"':'')+'>'+esc(it.memo)+'</div></div>';
+    '<div class="memo'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-f="memo" data-ph="메모"':'')+'>'+esc(it.memo)+'</div>'+extraHtml(it,edit)+'</div>';
 }
 function renderCard(){
   var v=$('viewer'),it=curItem();
@@ -214,7 +227,19 @@ function renderCard(){
     el.oninput=function(){it[el.dataset.f]=el.innerText.replace(/\n$/,'');clearTimeout(t);t=setTimeout(save,400)};
     el.onblur=function(){save();if(el.dataset.f==='name')renderMenu()};
   });
-  $('imgbox').onclick=function(){$('swap-file').click()};
+  $('imgbox').onclick=function(){S.swapIdx=null;$('swap-file').click()};
+  var xt;
+  v.querySelectorAll('[data-xi]').forEach(function(el){el.onclick=function(){S.swapIdx=Number(el.dataset.xi);$('swap-file').click()}});
+  v.querySelectorAll('[data-xm]').forEach(function(el){
+    el.oninput=function(){it.extras[Number(el.dataset.xm)].memo=el.innerText.replace(/\n$/,'');clearTimeout(xt);xt=setTimeout(save,400)};
+    el.onblur=save;
+  });
+  v.querySelectorAll('[data-xdel]').forEach(function(b){b.onclick=function(){
+    if(!confirm('이 사진 칸을 삭제할까요?'))return;
+    it.extras.splice(Number(b.dataset.xdel),1);save();renderCard()}});
+  $('x-add').onclick=function(){
+    it.extras=it.extras||[];it.extras.push({img:'',memo:''});save();
+    var n=it.extras.length-1;renderCard();S.swapIdx=n;$('swap-file').click()};
   $('mv-cat').onchange=function(){it.cat=this.value;save();S.cat=it.cat;renderMenu();renderCard()};
   function shift(d){var arr=S.data.items,i=arr.indexOf(it),sib=arr.map(function(x,k){return x.cat===it.cat?k:-1}).filter(function(k){return k>-1}),p=sib.indexOf(i),q=p+d;if(q<0||q>=sib.length)return;var j=sib[q];arr[i]=arr[j];arr[j]=it;save();renderMenu()}
   $('mv-up').onclick=function(){shift(-1)};$('mv-dn').onclick=function(){shift(1)};
@@ -222,7 +247,7 @@ function renderCard(){
 }
 $('swap-file').onchange=function(){
   var f=this.files[0],it=curItem();this.value='';if(!f||!it)return;
-  readImg(f).then(function(d){it.img=d;save();renderCard()}).catch(function(){toast('이미지를 읽지 못했어요.')});
+  readImg(f).then(function(d){if(S.swapIdx==null)it.img=d;else if(it.extras&&it.extras[S.swapIdx])it.extras[S.swapIdx].img=d;save();renderCard()}).catch(function(){toast('이미지를 읽지 못했어요.')});
 };
 function readImg(file){return new Promise(function(res,rej){
   var r=new FileReader();r.onerror=rej;
