@@ -21,6 +21,7 @@
 html{scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--text);
   font-family:'Noto Sans KR',-apple-system,'Malgun Gothic',sans-serif;line-height:1.6}
+[hidden]{display:none!important}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 header{padding:48px 0 20px}
 h1{margin:0;font-size:clamp(28px,5vw,40px);letter-spacing:-.02em;line-height:1.2}
@@ -34,12 +35,12 @@ h1{margin:0;font-size:clamp(28px,5vw,40px);letter-spacing:-.02em;line-height:1.2
 input,select,textarea{border:1px solid var(--line);background:var(--surface);color:var(--text);
   padding:8px 12px;border-radius:8px;font:inherit;font-size:14px;width:100%}
 input[type=search]{width:180px}
+input[type=checkbox]{width:auto}
 .btn,.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);
   padding:8px 14px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
 .btn.danger{color:var(--danger)}
 .btn:disabled{opacity:.5;cursor:wait}
-[hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .count{padding:18px 0 4px;color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding:12px 0 60px}
@@ -73,51 +74,62 @@ dt{color:var(--muted)} dd{margin:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form textarea{min-height:110px;resize:vertical}
 .msg{font-size:13px;color:var(--muted);min-height:20px;margin:12px 0 0}
-.help{font-size:13px;color:var(--muted);margin:0 0 12px}
+.help{font-size:13px;color:var(--muted);margin:10px 0 14px}
 footer{border-top:1px solid var(--line);padding:24px 20px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between}
-.link{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.link{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:0}
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.gbox{width:min(380px,100%)}
+.gbox input{margin-bottom:10px}
+.gbox label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:4px 0 0}
+.gbox .acts{align-items:center;justify-content:space-between}
 @media (max-width:520px){input[type=search]{width:100%}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.cover{font-size:44px}}
 </style>
 </head>
 <body>
-<header class="wrap">
-  <h1>게임 기록실</h1>
-  <p class="sub">내가 플레이한 게임을 모아두는 소장용 아카이브</p>
-</header>
 
-<div class="bar">
-  <div class="wrap">
-    <div class="chips" id="chips"></div>
-    <input type="search" id="q" placeholder="제목·장르 검색" aria-label="검색">
-    <button class="btn primary" id="add" type="button" hidden>+ 게임 추가</button>
-    <button class="theme" id="theme" type="button">다크 모드</button>
-  </div>
+<div id="gate">
+  <form class="gbox" id="gform" hidden>
+    <h1>게임 기록실</h1>
+    <p class="help" id="g_help"></p>
+    <input type="password" id="g_pw" placeholder="비밀번호" aria-label="비밀번호" required>
+    <input type="password" id="g_pw2" placeholder="비밀번호 확인" aria-label="비밀번호 확인" autocomplete="new-password" hidden>
+    <input type="password" id="g_tk" placeholder="GitHub 토큰 (github_pat_...)" aria-label="GitHub 토큰" autocomplete="off" hidden>
+    <label><input type="checkbox" id="g_keep"> 이 기기에서 로그인 유지</label>
+    <p class="msg" id="g_msg"></p>
+    <div class="acts">
+      <button class="btn primary" type="submit" id="g_btn">입장</button>
+      <button class="link" type="button" id="g_swap">토큰 교체</button>
+    </div>
+  </form>
+  <p class="help" id="g_wait">확인 중...</p>
 </div>
 
-<main class="wrap">
-  <p class="count" id="count"></p>
-  <div class="grid" id="grid"></div>
-</main>
-
-<footer class="wrap">
-  <span>내 게임 기록 · 개인 소장용</span>
-  <button class="link" id="adm" type="button">관리자</button>
-</footer>
+<div id="app" hidden>
+  <header class="wrap">
+    <h1>게임 기록실</h1>
+    <p class="sub">내가 플레이한 게임을 모아두는 소장용 아카이브</p>
+  </header>
+  <div class="bar">
+    <div class="wrap">
+      <div class="chips" id="chips"></div>
+      <input type="search" id="q" placeholder="제목·장르 검색" aria-label="검색">
+      <button class="btn primary" id="add" type="button">+ 게임 추가</button>
+      <button class="theme" id="theme" type="button">다크 모드</button>
+    </div>
+  </div>
+  <main class="wrap">
+    <p class="count" id="count"></p>
+    <div class="grid" id="grid"></div>
+  </main>
+  <footer class="wrap">
+    <span>내 게임 기록 · 개인 소장용</span>
+    <button class="link" id="out" type="button">로그아웃</button>
+  </footer>
+</div>
 
 <dialog id="dlg">
   <button class="close" id="close" type="button">닫기</button>
   <div id="dbody"></div>
-</dialog>
-
-<dialog id="tdlg">
-  <form class="form" id="tform">
-    <h2>관리자 로그인</h2>
-    <p class="help">GitHub에서 만든 토큰을 붙여넣으세요. 이 브라우저에만 저장되고, 공용 PC에서는 사용 후 로그아웃하세요.</p>
-    <label for="t_in">GitHub 토큰</label>
-    <input type="password" id="t_in" autocomplete="off" required>
-    <p class="msg" id="t_msg"></p>
-    <div class="acts"><button class="btn primary" type="submit">로그인</button><button class="btn" type="button" id="t_cancel">취소</button></div>
-  </form>
 </dialog>
 
 <dialog id="fdlg">
@@ -142,25 +154,38 @@ footer{border-top:1px solid var(--line);padding:24px 20px;color:var(--muted);fon
 </dialog>
 
 <script>
-/* ===== 설정: 내 GitHub 저장소 정보 (바꿀 일이 거의 없어요) ===== */
-const CFG = { owner:"SoomG", repo:"Soom", branch:"main", path:"games.json" };
-
+const CFG = { owner:"SoomG", repo:"Soom", branch:"main", path:"games.enc" };
 const API = `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/`;
-const STATUSES = ["전체", "클리어", "플레이중", "하차"];
+const STATUSES = ["전체","클리어","플레이중","하차"];
 const cls = {"클리어":"done","플레이중":"playing","하차":"dropped"};
-let GAMES = [], status = "전체", query = "", editId = null, editImage = "";
-let token = ""; try{ token = localStorage.getItem("gh_token") || ""; }catch(e){}
-const admin = () => !!token;
+let GAMES=[], status="전체", query="", editId=null, editImage="", token="", KEY=null, AUTH=null, swap=false;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+/* ---------- 암호화 (비밀번호 → AES-GCM 키) ---------- */
+const te = new TextEncoder(), td = new TextDecoder();
+const b2u = b => Uint8Array.from(atob(String(b).replace(/\s/g,"")), c => c.charCodeAt(0));
+const u2b = u => { let s=""; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192)); return btoa(s); };
+const t2b = s => u2b(te.encode(s));
+async function mkKey(pw, salt){
+  const m = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:300000, hash:"SHA-256"}, m,
+    {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function enc(u8){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, KEY, u8));
+  const o = new Uint8Array(12+ct.length); o.set(iv); o.set(ct,12); return o;
+}
+const dec = async u8 => new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:u8.slice(0,12)}, KEY, u8.slice(12)));
+const packJSON = async v => u2b(await enc(te.encode(JSON.stringify(v))));
+const readJSON = async b => JSON.parse(td.decode(await dec(b2u(b))));
+
 /* ---------- GitHub 저장 ---------- */
 const H = () => ({ Accept:"application/vnd.github+json", Authorization:"Bearer "+token });
-const toB64 = s => { let b=""; new TextEncoder().encode(s).forEach(x => b+=String.fromCharCode(x)); return btoa(b); };
-const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")), c => c.charCodeAt(0)));
 async function errMsg(r){
-  if(r.status===401) return "토큰이 올바르지 않거나 만료됐어요.";
+  if(r.status===401) return "저장용 토큰이 만료됐거나 올바르지 않아요. '토큰 교체'로 새 토큰을 넣어주세요.";
   if(r.status===403||r.status===404) return "권한이 없어요. 토큰의 Contents 권한(Read and write)과 저장소 선택을 확인하세요.";
   if(r.status===409||r.status===422) return "다른 변경과 겹쳤어요. 새로고침 후 다시 시도하세요.";
   try{ return (await r.json()).message; }catch(e){ return "오류 "+r.status; }
@@ -176,21 +201,110 @@ async function ghPut(p, b64, sha, message){
   const r = await fetch(API+p, {method:"PUT", headers:H(), body:JSON.stringify(body)});
   if(!r.ok) throw new Error(await errMsg(r));
 }
+async function put(p, b64, message){ const f = await ghGet(p); await ghPut(p, b64, f && f.sha, message); }
+async function ghDel(p, sha){
+  const r = await fetch(API+p, {method:"DELETE", headers:H(), body:JSON.stringify({message:"Remove plaintext data", sha, branch:CFG.branch})});
+  if(!r.ok) throw new Error(await errMsg(r));
+}
 async function mutate(fn, message){
   const f = await ghGet(CFG.path);
-  let arr = f ? JSON.parse(fromB64(f.content)) : [];
-  arr = fn(arr);
-  await ghPut(CFG.path, toB64(JSON.stringify(arr, null, 2)), f && f.sha, message);
+  const arr = fn(f ? await readJSON(f.content) : []);
+  await ghPut(CFG.path, await packJSON(arr), f && f.sha, message);
   GAMES = arr; render();
 }
-function shrink(file){ // 표지 이미지를 가로 800px 이하 JPG로 줄여요
+
+/* ---------- 설정 / 로그인 ---------- */
+async function setup(pw, tk){
+  token = tk;
+  const rr = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}`, {headers:H()});
+  if(!rr.ok) throw new Error("토큰이 올바르지 않아요.");
+  if(await ghGet("auth.json")) throw new Error("이미 설정돼 있어요. 1~2분 뒤 새로고침해 주세요.");
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  KEY = await mkKey(pw, salt);
+  let arr = []; const old = await ghGet("games.json");   // 예전 공개 데이터가 있으면 가져와요
+  if(old){ try{ arr = JSON.parse(td.decode(b2u(old.content))); }catch(e){} }
+  await put(CFG.path, await packJSON(arr), "Set up encrypted data");
+  const a = {salt:u2b(salt), token:u2b(await enc(te.encode(tk)))};
+  await put("auth.json", t2b(JSON.stringify(a)), "Set up login");
+  AUTH = a;
+  if(old) await ghDel("games.json", old.sha);              // 공개 데이터 삭제
+}
+async function swapToken(pw, tk){
+  token = tk; KEY = await mkKey(pw, b2u(AUTH.salt));
+  try{ await dec(b2u(AUTH.token)); }catch(e){ throw new Error("비밀번호가 틀렸어요."); }
+  const a = {salt:AUTH.salt, token:u2b(await enc(te.encode(tk)))};
+  await put("auth.json", t2b(JSON.stringify(a)), "Update token");
+  AUTH = a;
+}
+async function login(pw){
+  KEY = await mkKey(pw, b2u(AUTH.salt));
+  try{ token = td.decode(await dec(b2u(AUTH.token))); }catch(e){ KEY = null; throw new Error("비밀번호가 틀렸어요."); }
+  const f = await ghGet(CFG.path);
+  GAMES = f ? await readJSON(f.content) : [];
+}
+const savePw = (pw, keep) => { try{ sessionStorage.setItem("pw", pw); if(keep) localStorage.setItem("pw", pw); }catch(e){} };
+const savedPw = () => { try{ return sessionStorage.getItem("pw") || localStorage.getItem("pw"); }catch(e){ return null; } };
+const clearPw = () => { try{ sessionStorage.removeItem("pw"); localStorage.removeItem("pw"); }catch(e){} };
+
+function gateUI(){
+  const first = !AUTH;
+  $("g_pw2").hidden = !first; $("g_tk").hidden = !(first || swap);
+  $("g_swap").hidden = first; $("g_swap").textContent = swap ? "돌아가기" : "토큰 교체";
+  $("g_btn").textContent = first ? "설정하고 입장" : swap ? "토큰 교체하고 입장" : "입장";
+  $("g_help").textContent = first
+    ? "처음 한 번만 설정해요. 사용할 비밀번호(10자 이상)와 GitHub 토큰을 입력하세요. 비밀번호를 잊으면 데이터를 복구할 수 없어요."
+    : swap ? "기존 비밀번호와 새 토큰을 입력하세요." : "비밀번호를 입력하세요.";
+  $("g_pw").autocomplete = first ? "new-password" : "current-password";
+}
+function enter(){ $("gate").hidden = true; $("app").hidden = false; render(); }
+
+$("gform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pw = $("g_pw").value, tk = $("g_tk").value.trim(), msg = $("g_msg"), btn = $("g_btn");
+  btn.disabled = true; msg.textContent = "확인 중... (몇 초 걸려요)";
+  try{
+    if(!AUTH){
+      if(pw.length < 10) throw new Error("비밀번호는 10자 이상으로 정해주세요.");
+      if(pw !== $("g_pw2").value) throw new Error("비밀번호 확인이 달라요.");
+      if(!tk) throw new Error("GitHub 토큰을 입력해주세요.");
+      await setup(pw, tk);
+    } else if(swap){
+      if(!tk) throw new Error("새 토큰을 입력해주세요.");
+      await swapToken(pw, tk);
+    }
+    await login(pw);
+    savePw(pw, $("g_keep").checked);
+    enter();
+  }catch(err){ msg.textContent = err.message; }
+  btn.disabled = false;
+});
+$("g_swap").addEventListener("click", () => { swap = !swap; $("g_msg").textContent = ""; gateUI(); });
+$("out").addEventListener("click", () => { clearPw(); location.reload(); });
+
+/* ---------- 표지 이미지 (암호화된 파일을 열어서 표시) ---------- */
+const IMG = {};
+const imgUrl = p => IMG[p] || (IMG[p] = (async () => {
+  try{
+    let buf;
+    try{ const r = await fetch(p); if(!r.ok) throw 0; buf = new Uint8Array(await r.arrayBuffer()); }
+    catch(e){ const f = await ghGet(p); if(!f) throw 0; buf = b2u(f.content); }
+    return URL.createObjectURL(new Blob([await dec(buf)], {type:"image/jpeg"}));
+  }catch(e){ delete IMG[p]; return ""; }
+})());
+function hydrate(root){
+  root.querySelectorAll("[data-img]").forEach(async el => {
+    const u = await imgUrl(el.dataset.img);
+    if(u){ el.style.backgroundImage = `url('${u}')`; el.style.backgroundSize = "cover"; el.style.backgroundPosition = "center"; el.textContent = ""; }
+  });
+}
+function shrink(file){ // 가로 800px 이하 JPG로 줄여요
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => {
       const s = Math.min(1, 800/img.width), c = document.createElement("canvas");
       c.width = img.width*s; c.height = img.height*s;
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      res(c.toDataURL("image/jpeg", .85).split(",")[1]);
+      res(b2u(c.toDataURL("image/jpeg", .85).split(",")[1]));
     };
     img.onerror = rej; img.src = URL.createObjectURL(file);
   });
@@ -198,12 +312,9 @@ function shrink(file){ // 표지 이미지를 가로 800px 이하 JPG로 줄여�
 
 /* ---------- 화면 ---------- */
 function hue(t){ let h=0; for(const c of t) h=(h*31+c.charCodeAt(0))%360; return h; }
-function coverStyle(g){
-  if(g.image) return `background-image:url('${esc(g.image)}')`;
-  const h = hue(g.title);
-  return `background:linear-gradient(135deg,hsl(${h} 45% 42%),hsl(${(h+40)%360} 50% 30%))`;
-}
-const coverText = g => g.image ? "" : esc(g.title.trim().charAt(0));
+const coverStyle = g => { const h = hue(g.title); return `background:linear-gradient(135deg,hsl(${h} 45% 42%),hsl(${(h+40)%360} 50% 30%))`; };
+const coverAttr = g => g.image ? ` data-img="${esc(g.image)}"` : "";
+const coverText = g => esc(g.title.trim().charAt(0));
 const stars = n => { n=Math.max(0,Math.min(5,+n||0)); return "★".repeat(n)+"☆".repeat(5-n); };
 
 function renderChips(){
@@ -216,23 +327,21 @@ function render(){
     (status==="전체" || g.status===status) &&
     (!q || (g.title+" "+g.genre+" "+g.platform).toLowerCase().includes(q)));
   $("count").textContent = `전체 ${GAMES.length}개 중 ${list.length}개 표시`;
-  $("grid").innerHTML = list.length ? list.map(g => {
-    const i = GAMES.indexOf(g);
-    return `<button class="card" type="button" data-i="${i}">
-      <div class="cover" style="${coverStyle(g)}">${coverText(g)}</div>
+  $("grid").innerHTML = list.length ? list.map(g => `
+    <button class="card" type="button" data-i="${GAMES.indexOf(g)}">
+      <div class="cover" style="${coverStyle(g)}"${coverAttr(g)}>${coverText(g)}</div>
       <div class="info">
         <p class="title">${esc(g.title)}</p>
         <p class="meta">${esc(g.platform)} · ${esc(g.genre)}</p>
         <div class="row"><span class="st ${cls[g.status]||""}">${esc(g.status)}</span><span class="stars">${stars(g.rating)}</span></div>
-      </div></button>`;
-  }).join("") : `<p class="empty">${GAMES.length ? "조건에 맞는 게임이 없어요. 필터나 검색어를 바꿔 보세요." : "아직 기록이 없어요. 관리자 로그인 후 첫 게임을 추가해 보세요."}</p>`;
-  $("add").hidden = !admin();
-  $("adm").textContent = admin() ? "관리자 로그아웃" : "관리자";
+      </div></button>`).join("")
+    : `<p class="empty">${GAMES.length ? "조건에 맞는 게임이 없어요. 필터나 검색어를 바꿔 보세요." : "아직 기록이 없어요. + 게임 추가로 첫 게임을 기록해 보세요."}</p>`;
+  hydrate($("grid"));
 }
 function openDetail(i){
   const g = GAMES[i];
   $("dbody").innerHTML = `
-    <div class="cover d-cover" style="${coverStyle(g)}">${coverText(g)}</div>
+    <div class="cover d-cover" style="${coverStyle(g)}"${coverAttr(g)}>${coverText(g)}</div>
     <div class="d-body">
       <h2>${esc(g.title)}</h2>
       <p class="meta">${esc(g.platform)} · ${esc(g.genre)}</p>
@@ -243,9 +352,9 @@ function openDetail(i){
         <dt>플레이 기간</dt><dd>${esc(g.period)}</dd>
       </dl>
       <p class="memo">${esc(g.memo)}</p>
-      ${admin() ? `<div class="acts"><button class="btn" type="button" data-edit="${i}">수정</button><button class="btn danger" type="button" data-del="${i}">삭제</button></div>` : ""}
+      <div class="acts"><button class="btn" type="button" data-edit="${i}">수정</button><button class="btn danger" type="button" data-del="${i}">삭제</button></div>
     </div>`;
-  $("dlg").showModal();
+  hydrate($("dbody")); $("dlg").showModal();
 }
 function openForm(g){
   editId = g ? g.id : null; editImage = g ? (g.image||"") : "";
@@ -258,18 +367,13 @@ function openForm(g){
   $("fdlg").showModal();
 }
 
-/* ---------- 이벤트 ---------- */
-$("chips").addEventListener("click", e => {
-  const b = e.target.closest("[data-s]"); if(!b) return;
-  status = b.dataset.s; renderChips(); render();
-});
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if(!b) return; status = b.dataset.s; renderChips(); render(); });
 $("q").addEventListener("input", e => { query = e.target.value; render(); });
 $("grid").addEventListener("click", e => { const c = e.target.closest("[data-i]"); if(c) openDetail(+c.dataset.i); });
 $("close").addEventListener("click", () => $("dlg").close());
 $("dlg").addEventListener("click", e => { if(e.target === $("dlg")) $("dlg").close(); });
 $("add").addEventListener("click", () => openForm(null));
 $("f_cancel").addEventListener("click", () => $("fdlg").close());
-$("t_cancel").addEventListener("click", () => $("tdlg").close());
 
 $("dbody").addEventListener("click", async e => {
   const ed = e.target.closest("[data-edit]"), de = e.target.closest("[data-del]");
@@ -278,7 +382,7 @@ $("dbody").addEventListener("click", async e => {
     const g = GAMES[+de.dataset.del];
     if(!confirm(`'${g.title}'을(를) 삭제할까요?`)) return;
     de.disabled = true; de.textContent = "삭제 중...";
-    try{ await mutate(a => a.filter(x => x.id !== g.id), "Delete "+g.title); $("dlg").close(); }
+    try{ await mutate(a => a.filter(x => x.id !== g.id), "Update data"); $("dlg").close(); }
     catch(err){ alert("삭제 실패: "+err.message); de.disabled = false; de.textContent = "삭제"; }
   }
 });
@@ -294,32 +398,14 @@ $("form").addEventListener("submit", async e => {
       period: $("f_period").value.trim(), image: editImage, memo: $("f_memo").value };
     const file = $("f_image").files[0];
     if(file){
-      const name = "images/"+Date.now()+".jpg";
-      await ghPut(name, await shrink(file), null, "Add cover image");
+      const name = "images/"+Date.now()+".bin";
+      await put(name, u2b(await enc(await shrink(file))), "Add cover image");
       g.image = name;
     }
-    await mutate(a => { const i = a.findIndex(x => x.id === g.id); if(i>=0) a[i] = g; else a.unshift(g); return a; },
-      (editId ? "Update " : "Add ") + g.title);
+    await mutate(a => { const i = a.findIndex(x => x.id === g.id); if(i>=0) a[i] = g; else a.unshift(g); return a; }, "Update data");
     $("fdlg").close();
   }catch(err){ msg.textContent = "저장 실패: "+err.message; }
   btn.disabled = false;
-});
-
-$("adm").addEventListener("click", () => {
-  if(admin()){
-    token = ""; try{ localStorage.removeItem("gh_token"); }catch(e){}
-    render();
-  } else { $("t_in").value = ""; $("t_msg").textContent = ""; $("tdlg").showModal(); }
-});
-$("tform").addEventListener("submit", async e => {
-  e.preventDefault();
-  const t = $("t_in").value.trim(), msg = $("t_msg"); msg.textContent = "확인 중...";
-  try{
-    const r = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}`, {headers:{Authorization:"Bearer "+t}});
-    if(!r.ok) throw new Error(r.status===401 ? "토큰이 올바르지 않아요." : "저장소에 접근할 수 없어요.");
-    token = t; try{ localStorage.setItem("gh_token", t); }catch(e){}
-    $("tdlg").close(); render();
-  }catch(err){ msg.textContent = err.message; }
 });
 
 function setTheme(t){
@@ -327,13 +413,18 @@ function setTheme(t){
   $("theme").textContent = t==="dark" ? "라이트 모드" : "다크 모드";
   try{ localStorage.setItem("theme", t); }catch(e){}
 }
-$("theme").addEventListener("click", () =>
-  setTheme(document.documentElement.dataset.theme==="dark" ? "light" : "dark"));
+$("theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme==="dark" ? "light" : "dark"));
+let savedTheme = null; try{ savedTheme = localStorage.getItem("theme"); }catch(e){}
+setTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 
-let saved = null; try{ saved = localStorage.getItem("theme"); }catch(e){}
-setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-renderChips(); render();
-fetch(CFG.path+"?t="+Date.now()).then(r => r.ok ? r.json() : []).then(d => { GAMES = d; render(); }).catch(() => render());
+/* ---------- 시작 ---------- */
+renderChips();
+(async () => {
+  try{ const r = await fetch("auth.json?t="+Date.now()); AUTH = r.ok ? await r.json() : null; }catch(e){ AUTH = null; }
+  const sp = savedPw();
+  if(AUTH && sp){ try{ await login(sp); enter(); return; }catch(e){ clearPw(); } }
+  gateUI(); $("g_wait").hidden = true; $("gform").hidden = false;
+})();
 </script>
 </body>
 </html>
