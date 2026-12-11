@@ -106,8 +106,8 @@ footer{border-top:1px solid var(--line);padding:24px 20px;color:var(--muted);fon
 
 <div id="app" hidden>
   <header class="wrap">
-    <h1>기록실</h1>
-    <p class="sub">게임 플레이 추억 저장소</p>
+    <h1>게임 기록실</h1>
+    <p class="sub">내가 플레이한 게임을 모아두는 소장용 아카이브</p>
   </header>
   <div class="bar">
     <div class="wrap">
@@ -123,13 +123,24 @@ footer{border-top:1px solid var(--line);padding:24px 20px;color:var(--muted);fon
   </main>
   <footer class="wrap">
     <span>내 게임 기록 · 개인 소장용</span>
-    <button class="link" id="out" type="button">로그아웃</button>
+    <span><button class="link" id="chpw" type="button">비밀번호 변경</button> &nbsp; <button class="link" id="out" type="button">로그아웃</button></span>
   </footer>
 </div>
 
 <dialog id="dlg">
   <button class="close" id="close" type="button">닫기</button>
   <div id="dbody"></div>
+</dialog>
+
+<dialog id="pdlg">
+  <form class="form" id="pform">
+    <h2>비밀번호 변경</h2>
+    <label for="p_old">현재 비밀번호</label><input type="password" id="p_old" autocomplete="current-password" required>
+    <label for="p_new">새 비밀번호 (10자 이상)</label><input type="password" id="p_new" autocomplete="new-password" required>
+    <label for="p_new2">새 비밀번호 확인</label><input type="password" id="p_new2" autocomplete="new-password" required>
+    <p class="msg" id="p_msg"></p>
+    <div class="acts"><button class="btn primary" type="submit" id="p_save">변경</button><button class="btn" type="button" id="p_cancel">취소</button></div>
+  </form>
 </dialog>
 
 <dialog id="fdlg">
@@ -280,6 +291,47 @@ $("gform").addEventListener("submit", async e => {
 });
 $("g_swap").addEventListener("click", () => { swap = !swap; $("g_msg").textContent = ""; gateUI(); });
 $("out").addEventListener("click", () => { clearPw(); location.reload(); });
+
+/* ---------- 비밀번호 변경: 데이터·이미지·토큰을 새 키로 다시 암호화 ---------- */
+async function changePw(oldPw, newPw){
+  const salt = b2u(AUTH.salt);
+  const oldKey = await mkKey(oldPw, salt), newKey = await mkKey(newPw, salt);
+  KEY = oldKey;
+  try{ await dec(b2u(AUTH.token)); }catch(e){ throw new Error("현재 비밀번호가 틀렸어요."); }
+  const f = await ghGet(CFG.path);
+  let arr = [];
+  if(f){ try{ arr = await readJSON(f.content); }catch(e){ KEY = newKey; arr = await readJSON(f.content); } }
+  KEY = oldKey;
+  const plain = [];
+  for(const p of new Set(arr.map(g => g.image).filter(Boolean))){
+    const fi = await ghGet(p); if(!fi) continue;
+    try{ plain.push([p, await dec(b2u(fi.content))]); }catch(e){}   // 이미 새 키면 건너뛰어요
+  }
+  KEY = newKey;
+  for(const [p, u] of plain) await put(p, u2b(await enc(u)), "Re-encrypt image");
+  await ghPut(CFG.path, await packJSON(arr), f && f.sha, "Re-encrypt data");
+  const a = {salt:AUTH.salt, token:u2b(await enc(te.encode(token)))};
+  await put("auth.json", t2b(JSON.stringify(a)), "Change password");
+  AUTH = a;
+  let keep = false; try{ keep = !!localStorage.getItem("pw"); }catch(e){}
+  savePw(newPw, keep);
+}
+$("chpw").addEventListener("click", () => { ["p_old","p_new","p_new2"].forEach(i => $(i).value = ""); $("p_msg").textContent = ""; $("pdlg").showModal(); });
+$("p_cancel").addEventListener("click", () => $("pdlg").close());
+$("pform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("p_save"), msg = $("p_msg"), n = $("p_new").value;
+  btn.disabled = true;
+  try{
+    if(n.length < 10) throw new Error("새 비밀번호는 10자 이상이어야 해요.");
+    if(n !== $("p_new2").value) throw new Error("새 비밀번호 확인이 달라요.");
+    if(n === $("p_old").value) throw new Error("현재 비밀번호와 다른 비밀번호를 입력하세요.");
+    msg.textContent = "변경 중... 창을 닫지 마세요. (이미지가 많으면 오래 걸려요)";
+    await changePw($("p_old").value, n);
+    $("pdlg").close(); alert("비밀번호가 변경됐어요.");
+  }catch(err){ msg.textContent = err.message + (err.message.includes("틀렸") || err.message.includes("비밀번호") ? "" : " 실패하면 같은 새 비밀번호로 다시 시도하세요."); }
+  btn.disabled = false;
+});
 
 /* ---------- 표지 이미지 (암호화된 파일을 열어서 표시) ---------- */
 const IMG = {};
