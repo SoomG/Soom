@@ -40,7 +40,11 @@ button{cursor:pointer}
 .ed:hover,.ed:focus{background:var(--panel2)}
 .ed:empty:before{content:attr(data-ph);color:var(--muted)}
 .extra{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
-.extra .memo{margin-top:8px}
+.extra{display:flex;gap:12px;align-items:flex-start}
+.extra .imgbox{flex:0 0 50%;min-height:100px}
+.extra .imgbox img{max-height:300px}
+.extra .side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-self:stretch}
+.extra .memo{flex:1;min-height:100px;margin:0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);font-size:14px}
 .xdel{margin-top:6px;padding:3px 10px;font-size:11px;background:var(--red);color:#fff;border:none}
 .xadd{display:block;width:100%;margin-top:16px;padding:10px;border:1px dashed var(--border);background:var(--panel2);color:var(--muted);font-size:13px;border-radius:10px}
 .empty{color:var(--muted);text-align:center;padding:60px 20px}
@@ -203,8 +207,8 @@ function extraHtml(it,edit){
     if(!edit&&!x.img&&!x.memo)return '';
     var img=x.img?'<img src="'+x.img+'" alt="">':'<div class="ph">'+(edit?'이미지를 눌러 추가':'이미지 없음')+'</div>';
     return '<div class="extra"><div class="imgbox'+(edit?' edit':'')+'" data-xi="'+i+'">'+img+'</div>'+
-      '<div class="memo'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-xm="'+i+'" data-ph="이 사진에 대한 메모"':'')+'>'+esc(x.memo)+'</div>'+
-      (edit?'<button type="button" class="xdel" data-xdel="'+i+'">× 이 사진 삭제</button>':'')+'</div>';
+      '<div class="side"><div class="memo'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-xm="'+i+'" data-ph="메모"':'')+'>'+esc(x.memo)+'</div>'+
+      (edit?'<button type="button" class="xdel" data-xdel="'+i+'">× 삭제</button>':'')+'</div></div>';
   }).join('')+(edit?'<button type="button" class="xadd" id="x-add">+ 사진 추가</button>':'');
 }
 function cardHtml(it,edit){
