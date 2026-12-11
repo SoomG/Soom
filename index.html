@@ -2,491 +2,321 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Soom's Game Archive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 취미 아카이브</title>
+<meta name="claude:search" content="취미 수집품과 기록을 카테고리별로 모아 보는 개인용 다크 테마 아카이브. 카테고리와 항목을 고르면 사진, 태그, 메모가 카드로 보이고, 관리자 모드에서 항목을 추가하고 고칠 수 있으며 카드를 이미지로 저장할 수 있다. 컬렉션 도감, 개인 도서관, 스크랩북과 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-:root{
-  --bg:#f2f4f8; --surface:#ffffff; --text:#1a1d27; --muted:#667085;
-  --line:#dde2ec; --accent:#3d5fd0; --accent-ink:#ffffff;
-  --done:#2f8a5b; --playing:#b7791f; --dropped:#8a8f9c; --danger:#c0392b;
-}
-:root[data-theme="dark"]{
-  --bg:#12141c; --surface:#1b1f2b; --text:#e6e8ef; --muted:#8b93a7;
-  --line:#2a3041; --accent:#8fb4ff; --accent-ink:#12141c;
-  --done:#6fd39d; --playing:#f0b95a; --dropped:#7d8496; --danger:#ff7b6b;
-}
+:root{color-scheme:dark;--bg:#14161c;--panel:#1c1f28;--panel2:#23262f;--border:#333744;--text:#f2f3f5;--muted:#9aa0ab;--blue:#4fa3e3;--gold:#e0b13a;--red:#e0505a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-html{scroll-padding-top:70px}
-body{margin:0;background:var(--bg);color:var(--text);
-  font-family:'Noto Sans KR',-apple-system,'Malgun Gothic',sans-serif;line-height:1.6}
-[hidden]{display:none!important}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header{padding:48px 0 20px}
-h1{margin:0;font-size:clamp(28px,5vw,40px);letter-spacing:-.02em;line-height:1.2}
-.sub{margin:8px 0 0;color:var(--muted)}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 auto}
-.chip{border:1px solid var(--line);background:var(--surface);color:var(--text);
-  padding:6px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-input,select,textarea{border:1px solid var(--line);background:var(--surface);color:var(--text);
-  padding:8px 12px;border-radius:8px;font:inherit;font-size:14px;width:100%}
-input[type=search]{width:180px}
-input[type=checkbox]{width:auto}
-.btn,.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);
-  padding:8px 14px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
-.btn.danger{color:var(--danger)}
-.btn:disabled{opacity:.5;cursor:wait}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.count{padding:18px 0 4px;color:var(--muted);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding:12px 0 60px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;
-  cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column}
-.card:hover{border-color:var(--accent)}
-.cover{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;
-  font-size:64px;font-weight:700;color:rgba(255,255,255,.92);background-size:cover;background-position:center}
-.info{padding:12px 14px 14px}
-.title{font-weight:700;font-size:16px;margin:0 0 2px;word-break:keep-all}
-.meta{color:var(--muted);font-size:13px;margin:0}
-.row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}
-.st{font-weight:500}
-.st.done{color:var(--done)} .st.playing{color:var(--playing)} .st.dropped{color:var(--dropped)}
-.stars{letter-spacing:1px;color:var(--playing)}
-.empty{grid-column:1/-1;color:var(--muted);padding:40px 0;text-align:center}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);
-  padding:0;width:min(560px,92vw);max-height:88vh}
-dialog::backdrop{background:rgba(0,0,0,.55)}
-.d-cover{aspect-ratio:16/8}
-.d-body{padding:20px 22px 24px}
-.d-body h2{margin:0 0 4px;font-size:22px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0;font-size:14px}
-dt{color:var(--muted)} dd{margin:0}
-.memo{white-space:pre-wrap;border-top:1px solid var(--line);padding-top:14px;margin:0;font-size:15px}
-.acts{display:flex;gap:8px;margin-top:18px}
-.close{float:right;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:12px 16px}
-.form{padding:22px}
-.form h2{margin:0 0 14px;font-size:20px}
-.form label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.form textarea{min-height:110px;resize:vertical}
-.msg{font-size:13px;color:var(--muted);min-height:20px;margin:12px 0 0}
-.help{font-size:13px;color:var(--muted);margin:10px 0 14px}
-footer{border-top:1px solid var(--line);padding:24px 20px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between}
-.link{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:0}
-#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.gbox{width:min(380px,100%)}
-.gbox input{margin-bottom:10px}
-.gbox label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:4px 0 0}
-.gbox .acts{align-items:center;justify-content:space-between}
-@media (max-width:520px){input[type=search]{width:100%}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.cover{font-size:44px}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:20px}
+input,select,textarea,button{font-family:inherit;font-size:13px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px}
+button{cursor:pointer}
+.pill{border:1px solid var(--border);background:var(--panel2);color:var(--muted);font-size:12px;padding:6px 14px;border-radius:20px}
+.pill.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pill.red{background:var(--red);color:#fff;border-color:var(--red)}
+.wrap{max-width:720px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.topbar h1{font-size:18px;margin:0}
+.right{display:flex;gap:6px;flex-wrap:wrap}
+.menu{display:flex;gap:8px;margin-bottom:12px}
+.menu select{flex:1 1 0;min-width:0;padding:10px 12px;border-radius:10px;font-size:14px;background:var(--panel)}
+.tools{display:none;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding:8px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--gold);align-items:center}
+.tools.show{display:flex}
+.tools button{padding:4px 10px;font-size:11.5px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
+.imgbox{position:relative;border-radius:12px;overflow:hidden;background:var(--panel2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;min-height:180px}
+.imgbox img{display:block;width:100%;max-height:520px;object-fit:contain}
+.imgbox .ph{color:var(--muted);font-size:13px;padding:50px 0}
+.imgbox.edit{cursor:pointer;outline:1px dashed var(--border);outline-offset:2px}
+.card h2{margin:14px 0 6px;font-size:22px}
+.tag{display:inline-block;background:#3a3020;color:var(--gold);font-size:12px;border-radius:5px;padding:2px 8px;margin-bottom:8px;min-width:30px}
+.memo{white-space:pre-wrap;line-height:1.7;color:var(--text);font-size:14.5px;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:24px}
+.ed{outline:none;border-radius:4px}
+.ed:hover,.ed:focus{background:var(--panel2)}
+.ed:empty:before{content:attr(data-ph);color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:60px 20px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+.bar button{padding:4px 10px;font-size:11.5px}
+.danger{background:var(--red);color:#fff;border:none}
+#gate,.ov{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.ov{background:rgba(0,0,0,.6);display:none}
+.box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:26px 24px;width:100%;max-width:340px}
+.box h2,.box h3{margin:0 0 6px;font-size:18px}
+.box p{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+.box input,.box select,.box textarea{display:block;width:100%;margin-bottom:10px}
+.box textarea{height:70px;resize:vertical}
+.box .go{width:100%;background:var(--blue);color:#fff;border:none;padding:9px}
+.err{color:var(--red);font-size:12px;min-height:16px;margin-top:6px}
+.acts{display:flex;justify-content:flex-end;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000;color:#fff;border-radius:20px;padding:8px 16px;font-size:13px;display:none;z-index:300;max-width:90%}
 </style>
 </head>
 <body>
 
-<div id="gate">
-  <form class="gbox" id="gform" hidden>
-    <h1>게임 기록실</h1>
-    <p class="help" id="g_help"></p>
-    <input type="password" id="g_pw" placeholder="비밀번호" aria-label="비밀번호" required>
-    <input type="password" id="g_pw2" placeholder="비밀번호 확인" aria-label="비밀번호 확인" autocomplete="new-password" hidden>
-    <input type="password" id="g_tk" placeholder="GitHub 토큰 (github_pat_...)" aria-label="GitHub 토큰" autocomplete="off" hidden>
-    <label><input type="checkbox" id="g_keep"> 이 기기에서 로그인 유지</label>
-    <p class="msg" id="g_msg"></p>
-    <div class="acts">
-      <button class="btn primary" type="submit" id="g_btn">입장</button>
-      <button class="link" type="button" id="g_swap">토큰 교체</button>
-    </div>
-  </form>
-  <p class="help" id="g_wait">확인 중...</p>
-</div>
+<div id="gate"><div class="box">
+  <h2 id="g-title">내 취미 아카이브</h2>
+  <p id="g-sub">비밀번호를 입력해주세요</p>
+  <input id="g-pw" type="password" placeholder="비밀번호" autocomplete="off">
+  <input id="g-pw2" type="password" placeholder="관리자 비밀번호" autocomplete="off" style="display:none">
+  <button class="go" id="g-go">입장하기</button>
+  <div class="err" id="g-err"></div>
+</div></div>
 
-<div id="app" hidden>
-  <header class="wrap">
-    <h1>게임 기록실</h1>
-    <p class="sub">내가 플레이한 게임을 모아두는 소장용 아카이브</p>
-  </header>
-  <div class="bar">
-    <div class="wrap">
-      <div class="chips" id="chips"></div>
-      <input type="search" id="q" placeholder="제목·장르 검색" aria-label="검색">
-      <button class="btn primary" id="add" type="button">+ 게임 추가</button>
-      <button class="theme" id="theme" type="button">다크 모드</button>
+<div class="wrap" id="app" style="display:none">
+  <div class="topbar">
+    <h1 id="title">내 취미 아카이브</h1>
+    <div class="right">
+      <button class="pill" id="save-img">📷 이미지 저장</button>
+      <button class="pill" id="admin-btn">관리자 모드</button>
     </div>
   </div>
-  <main class="wrap">
-    <p class="count" id="count"></p>
-    <div class="grid" id="grid"></div>
-  </main>
-  <footer class="wrap">
-    <span>내 게임 기록 · 개인 소장용</span>
-    <span><button class="link" id="chpw" type="button">비밀번호 변경</button> &nbsp; <button class="link" id="out" type="button">로그아웃</button></span>
-  </footer>
+  <div class="menu">
+    <select id="sel-cat"></select>
+    <select id="sel-item"></select>
+  </div>
+  <div class="tools" id="tools">
+    <span>관리자 모드: 이미지를 누르면 교체, 글자를 누르면 바로 수정돼요.</span>
+    <button id="t-add">+ 새 항목</button>
+    <button id="t-cat-add">+ 카테고리</button>
+    <button id="t-cat-ren">카테고리 이름변경</button>
+    <button id="t-cat-del">카테고리 삭제</button>
+    <button id="t-title">사이트 제목</button>
+    <button id="t-backup">백업 저장</button>
+    <button id="t-restore">백업 불러오기</button>
+    <button id="t-pw">비밀번호 변경</button>
+  </div>
+  <div id="viewer"></div>
 </div>
 
-<dialog id="dlg">
-  <button class="close" id="close" type="button">닫기</button>
-  <div id="dbody"></div>
-</dialog>
+<div class="ov" id="add-ov"><div class="box">
+  <h3>새 항목 추가</h3>
+  <select id="a-cat"></select>
+  <input id="a-name" placeholder="이름">
+  <input id="a-tag" placeholder="태그 (선택)">
+  <textarea id="a-memo" placeholder="메모 (선택)"></textarea>
+  <input id="a-file" type="file" accept="image/*">
+  <div class="err" id="a-err"></div>
+  <div class="acts"><button id="a-cancel">취소</button><button class="pill on" id="a-ok">추가</button></div>
+</div></div>
 
-<dialog id="pdlg">
-  <form class="form" id="pform">
-    <h2>비밀번호 변경</h2>
-    <label for="p_old">현재 비밀번호</label><input type="password" id="p_old" autocomplete="current-password" required>
-    <label for="p_new">새 비밀번호 (10자 이상)</label><input type="password" id="p_new" autocomplete="new-password" required>
-    <label for="p_new2">새 비밀번호 확인</label><input type="password" id="p_new2" autocomplete="new-password" required>
-    <p class="msg" id="p_msg"></p>
-    <div class="acts"><button class="btn primary" type="submit" id="p_save">변경</button><button class="btn" type="button" id="p_cancel">취소</button></div>
-  </form>
-</dialog>
+<div class="ov" id="pw-ov"><div class="box">
+  <h3>비밀번호 변경</h3>
+  <p>비워둔 칸은 그대로 유지돼요.</p>
+  <input id="p-view" type="password" placeholder="새 입장 비밀번호">
+  <input id="p-admin" type="password" placeholder="새 관리자 비밀번호">
+  <div class="acts"><button id="p-cancel">취소</button><button class="pill on" id="p-ok">변경</button></div>
+</div></div>
 
-<dialog id="fdlg">
-  <form class="form" id="form">
-    <h2 id="f_h">게임 추가</h2>
-    <label for="f_title">제목</label><input id="f_title" required>
-    <div class="two">
-      <div><label for="f_platform">플랫폼</label><input id="f_platform" placeholder="PC / 모바일 / 콘솔"></div>
-      <div><label for="f_genre">장르</label><input id="f_genre" placeholder="RPG, 수집형 등"></div>
-      <div><label for="f_status">상태</label>
-        <select id="f_status"><option>클리어</option><option>플레이중</option><option>하차</option></select></div>
-      <div><label for="f_rating">평점</label>
-        <select id="f_rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
-      <div><label for="f_hours">플레이 시간(시간)</label><input id="f_hours" type="number" min="0" value="0"></div>
-      <div><label for="f_period">플레이 기간</label><input id="f_period" placeholder="2025.03 ~ 2025.06"></div>
-    </div>
-    <label for="f_image">표지 이미지 (선택)</label><input id="f_image" type="file" accept="image/*">
-    <label for="f_memo">메모</label><textarea id="f_memo"></textarea>
-    <p class="msg" id="f_msg"></p>
-    <div class="acts"><button class="btn primary" type="submit" id="f_save">저장</button><button class="btn" type="button" id="f_cancel">취소</button></div>
-  </form>
-</dialog>
+<div class="ov" id="img-ov" style="flex-direction:column;background:#111"><p style="color:#fff;font-size:14px">이미지를 길게 눌러서 저장하세요</p><img id="img-ov-img" style="max-width:100%;max-height:75vh;border-radius:8px"><button id="img-ov-close" style="margin-top:14px">닫기</button></div>
+<input type="file" id="restore-file" accept="application/json" style="display:none">
+<input type="file" id="swap-file" accept="image/*" style="display:none">
+<div id="toast"></div>
 
 <script>
-const CFG = { owner:"SoomG", repo:"Soom", branch:"main", path:"games.enc" };
-const API = `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/`;
-const STATUSES = ["전체","클리어","플레이중","하차"];
-const cls = {"클리어":"done","플레이중":"playing","하차":"dropped"};
-let GAMES=[], status="전체", query="", editId=null, editImage="", token="", KEY=null, AUTH=null, swap=false;
+var KEY='arc_data_v1', PWK='arc_pw_v1', OKK='arc_ok_v1';
+var S={data:{title:'내 취미 아카이브',cats:[],items:[]},admin:false,cat:null,cur:null,pw:null};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lset(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},2600)}
+function load(){try{var d=JSON.parse(ls(KEY));if(d&&d.cats&&d.items)S.data=d}catch(e){}}
+function save(){if(!lset(KEY,JSON.stringify(S.data)))toast('저장 공간이 부족해요. 백업 후 이미지를 정리해주세요.')}
+function uid(){return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')})}
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-/* ---------- 암호화 (비밀번호 → AES-GCM 키) ---------- */
-const te = new TextEncoder(), td = new TextDecoder();
-const b2u = b => Uint8Array.from(atob(String(b).replace(/\s/g,"")), c => c.charCodeAt(0));
-const u2b = u => { let s=""; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192)); return btoa(s); };
-const t2b = s => u2b(te.encode(s));
-async function mkKey(pw, salt){
-  const m = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:300000, hash:"SHA-256"}, m,
-    {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
-}
-async function enc(u8){
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, KEY, u8));
-  const o = new Uint8Array(12+ct.length); o.set(iv); o.set(ct,12); return o;
-}
-const dec = async u8 => new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:u8.slice(0,12)}, KEY, u8.slice(12)));
-const packJSON = async v => u2b(await enc(te.encode(JSON.stringify(v))));
-const readJSON = async b => JSON.parse(td.decode(await dec(b2u(b))));
-
-/* ---------- GitHub 저장 ---------- */
-const H = () => ({ Accept:"application/vnd.github+json", Authorization:"Bearer "+token });
-async function errMsg(r){
-  if(r.status===401) return "저장용 토큰이 만료됐거나 올바르지 않아요. '토큰 교체'로 새 토큰을 넣어주세요.";
-  if(r.status===403||r.status===404) return "권한이 없어요. 토큰의 Contents 권한(Read and write)과 저장소 선택을 확인하세요.";
-  if(r.status===409||r.status===422) return "다른 변경과 겹쳤어요. 새로고침 후 다시 시도하세요.";
-  try{ return (await r.json()).message; }catch(e){ return "오류 "+r.status; }
-}
-async function ghGet(p){
-  const r = await fetch(`${API}${p}?ref=${CFG.branch}&t=${Date.now()}`, {headers:H()});
-  if(r.status===404) return null;
-  if(!r.ok) throw new Error(await errMsg(r));
-  return r.json();
-}
-async function ghPut(p, b64, sha, message){
-  const body = {message, content:b64, branch:CFG.branch}; if(sha) body.sha = sha;
-  const r = await fetch(API+p, {method:"PUT", headers:H(), body:JSON.stringify(body)});
-  if(!r.ok) throw new Error(await errMsg(r));
-}
-async function put(p, b64, message){ const f = await ghGet(p); await ghPut(p, b64, f && f.sha, message); }
-async function ghDel(p, sha){
-  const r = await fetch(API+p, {method:"DELETE", headers:H(), body:JSON.stringify({message:"Remove plaintext data", sha, branch:CFG.branch})});
-  if(!r.ok) throw new Error(await errMsg(r));
-}
-async function mutate(fn, message){
-  const f = await ghGet(CFG.path);
-  const arr = fn(f ? await readJSON(f.content) : []);
-  await ghPut(CFG.path, await packJSON(arr), f && f.sha, message);
-  GAMES = arr; render();
-}
-
-/* ---------- 설정 / 로그인 ---------- */
-async function setup(pw, tk){
-  token = tk;
-  const rr = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}`, {headers:H()});
-  if(!rr.ok) throw new Error("토큰이 올바르지 않아요.");
-  if(await ghGet("auth.json")) throw new Error("이미 설정돼 있어요. 1~2분 뒤 새로고침해 주세요.");
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  KEY = await mkKey(pw, salt);
-  let arr = []; const old = await ghGet("games.json");   // 예전 공개 데이터가 있으면 가져와요
-  if(old){ try{ arr = JSON.parse(td.decode(b2u(old.content))); }catch(e){} }
-  await put(CFG.path, await packJSON(arr), "Set up encrypted data");
-  const a = {salt:u2b(salt), token:u2b(await enc(te.encode(tk)))};
-  await put("auth.json", t2b(JSON.stringify(a)), "Set up login");
-  AUTH = a;
-  if(old) await ghDel("games.json", old.sha);              // 공개 데이터 삭제
-}
-async function swapToken(pw, tk){
-  token = tk; KEY = await mkKey(pw, b2u(AUTH.salt));
-  try{ await dec(b2u(AUTH.token)); }catch(e){ throw new Error("비밀번호가 틀렸어요."); }
-  const a = {salt:AUTH.salt, token:u2b(await enc(te.encode(tk)))};
-  await put("auth.json", t2b(JSON.stringify(a)), "Update token");
-  AUTH = a;
-}
-const say = t => { const m = $("g_msg"); if(m) m.textContent = t; };
-window.addEventListener("unhandledrejection", e => say("오류: " + ((e.reason && e.reason.message) || e.reason || "알 수 없음")));
-window.addEventListener("error", e => say("오류: " + e.message));
-async function login(pw){
-  say("1/3 비밀번호 확인 중...");
-  KEY = await mkKey(pw, b2u(AUTH.salt));
-  try{ token = td.decode(await dec(b2u(AUTH.token))); }catch(e){ KEY = null; throw new Error("비밀번호가 틀렸어요."); }
-  say("2/3 데이터 불러오는 중...");
-  const f = await ghGet(CFG.path);
-  say("3/3 데이터 여는 중...");
-  GAMES = f ? await readJSON(f.content) : [];
-}
-const savePw = (pw, keep) => { try{ sessionStorage.setItem("pw", pw); if(keep) localStorage.setItem("pw", pw); }catch(e){} };
-const savedPw = () => { try{ return sessionStorage.getItem("pw") || localStorage.getItem("pw"); }catch(e){ return null; } };
-const clearPw = () => { try{ sessionStorage.removeItem("pw"); localStorage.removeItem("pw"); }catch(e){} };
-
-function gateUI(){
-  const first = !AUTH;
-  $("g_pw2").hidden = !first; $("g_tk").hidden = !(first || swap);
-  $("g_swap").hidden = first; $("g_swap").textContent = swap ? "돌아가기" : "토큰 교체";
-  $("g_btn").textContent = first ? "설정하고 입장" : swap ? "토큰 교체하고 입장" : "입장";
-  $("g_help").textContent = first
-    ? "처음 한 번만 설정해요. 사용할 비밀번호(10자 이상)와 GitHub 토큰을 입력하세요. 비밀번호를 잊으면 데이터를 복구할 수 없어요."
-    : swap ? "기존 비밀번호와 새 토큰을 입력하세요." : "비밀번호를 입력하세요.";
-  $("g_pw").autocomplete = first ? "new-password" : "current-password";
-}
-function enter(){ $("gate").hidden = true; $("app").hidden = false; render(); }
-
-$("gform").addEventListener("submit", async e => {
-  e.preventDefault();
-  const pw = $("g_pw").value, tk = $("g_tk").value.trim(), msg = $("g_msg"), btn = $("g_btn");
-  btn.disabled = true; msg.textContent = "확인 중... (몇 초 걸려요)";
-  const wd = setTimeout(() => { if(btn.disabled) msg.textContent += " 20초 넘게 걸리고 있어요. 이 문구를 알려주세요."; }, 20000);
-  try{
-    if(!AUTH){
-      if(pw.length < 10) throw new Error("비밀번호는 10자 이상으로 정해주세요.");
-      if(pw !== $("g_pw2").value) throw new Error("비밀번호 확인이 달라요.");
-      if(!tk) throw new Error("GitHub 토큰을 입력해주세요.");
-      await setup(pw, tk);
-    } else if(swap){
-      if(!tk) throw new Error("새 토큰을 입력해주세요.");
-      await swapToken(pw, tk);
-    }
-    await login(pw);
-    savePw(pw, $("g_keep").checked);
-    enter();
-  }catch(err){
-    console.error(err);
-    msg.textContent = err.message || `오류(${err.name || "알 수 없음"}): 데이터 파일을 열지 못했어요. 비밀번호가 바뀌었거나 파일이 손상됐을 수 있어요.`;
+/* ---- 비밀번호 게이트 ---- */
+function initGate(){
+  try{S.pw=JSON.parse(ls(PWK))}catch(e){}
+  if(S.pw&&S.pw.view){
+    if(ls(OKK)===S.pw.view){enter();return}
+    $('g-pw').focus();
+  }else{
+    $('g-title').textContent='처음 설정';
+    $('g-sub').textContent='입장 비밀번호와 관리자 비밀번호를 정해주세요';
+    $('g-pw').placeholder='입장 비밀번호';
+    $('g-pw2').style.display='block';
+    $('g-go').textContent='설정하고 입장';
   }
-  clearTimeout(wd); btn.disabled = false;
-});
-$("g_swap").addEventListener("click", () => { swap = !swap; $("g_msg").textContent = ""; gateUI(); });
-$("out").addEventListener("click", () => { clearPw(); location.reload(); });
-
-/* ---------- 비밀번호 변경: 데이터·이미지·토큰을 새 키로 다시 암호화 ---------- */
-async function changePw(oldPw, newPw){
-  const salt = b2u(AUTH.salt);
-  const oldKey = await mkKey(oldPw, salt), newKey = await mkKey(newPw, salt);
-  KEY = oldKey;
-  try{ await dec(b2u(AUTH.token)); }catch(e){ throw new Error("현재 비밀번호가 틀렸어요."); }
-  const f = await ghGet(CFG.path);
-  let arr = [];
-  if(f){ try{ arr = await readJSON(f.content); }catch(e){ KEY = newKey; arr = await readJSON(f.content); } }
-  KEY = oldKey;
-  const plain = [];
-  for(const p of new Set(arr.map(g => g.image).filter(Boolean))){
-    const fi = await ghGet(p); if(!fi) continue;
-    try{ plain.push([p, await dec(b2u(fi.content))]); }catch(e){}   // 이미 새 키면 건너뛰어요
-  }
-  KEY = newKey;
-  for(const [p, u] of plain) await put(p, u2b(await enc(u)), "Re-encrypt image");
-  await ghPut(CFG.path, await packJSON(arr), f && f.sha, "Re-encrypt data");
-  const a = {salt:AUTH.salt, token:u2b(await enc(te.encode(token)))};
-  await put("auth.json", t2b(JSON.stringify(a)), "Change password");
-  AUTH = a;
-  let keep = false; try{ keep = !!localStorage.getItem("pw"); }catch(e){}
-  savePw(newPw, keep);
 }
-$("chpw").addEventListener("click", () => { ["p_old","p_new","p_new2"].forEach(i => $(i).value = ""); $("p_msg").textContent = ""; $("pdlg").showModal(); });
-$("p_cancel").addEventListener("click", () => $("pdlg").close());
-$("pform").addEventListener("submit", async e => {
-  e.preventDefault();
-  const btn = $("p_save"), msg = $("p_msg"), n = $("p_new").value;
-  btn.disabled = true;
-  try{
-    if(n.length < 10) throw new Error("새 비밀번호는 10자 이상이어야 해요.");
-    if(n !== $("p_new2").value) throw new Error("새 비밀번호 확인이 달라요.");
-    if(n === $("p_old").value) throw new Error("현재 비밀번호와 다른 비밀번호를 입력하세요.");
-    msg.textContent = "변경 중... 창을 닫지 마세요. (이미지가 많으면 오래 걸려요)";
-    await changePw($("p_old").value, n);
-    $("pdlg").close(); alert("비밀번호가 변경됐어요.");
-  }catch(err){ msg.textContent = err.message + (err.message.includes("틀렸") || err.message.includes("비밀번호") ? "" : " 실패하면 같은 새 비밀번호로 다시 시도하세요."); }
-  btn.disabled = false;
-});
+$('g-go').onclick=function(){
+  var a=$('g-pw').value,b=$('g-pw2').value,err=$('g-err');
+  if(!S.pw){
+    if(!a||!b){err.textContent='두 비밀번호를 모두 입력해주세요.';return}
+    Promise.all([sha(a),sha(b)]).then(function(h){
+      S.pw={view:h[0],admin:h[1]};
+      if(!lset(PWK,JSON.stringify(S.pw))){err.textContent='이 브라우저에서는 저장이 막혀 있어요.';return}
+      lset(OKK,S.pw.view);enter();
+    });
+  }else{
+    sha(a).then(function(h){
+      if(h===S.pw.view){lset(OKK,h);enter()}else err.textContent='비밀번호가 올바르지 않습니다.';
+    });
+  }
+};
+$('g-pw').onkeydown=$('g-pw2').onkeydown=function(e){if(e.key==='Enter')$('g-go').click()};
+function enter(){
+  $('gate').style.display='none';$('app').style.display='block';
+  load();
+  S.cat=S.data.cats.length?S.data.cats[0].id:null;
+  $('title').textContent=S.data.title;document.title=S.data.title;
+  renderMenu();renderCard();
+}
 
-/* ---------- 표지 이미지 (암호화된 파일을 열어서 표시) ---------- */
-const IMG = {};
-const imgUrl = p => IMG[p] || (IMG[p] = (async () => {
-  try{
-    let buf;
-    try{ const r = await fetch(p); if(!r.ok) throw 0; buf = new Uint8Array(await r.arrayBuffer()); }
-    catch(e){ const f = await ghGet(p); if(!f) throw 0; buf = b2u(f.content); }
-    return URL.createObjectURL(new Blob([await dec(buf)], {type:"image/jpeg"}));
-  }catch(e){ delete IMG[p]; return ""; }
-})());
-function hydrate(root){
-  root.querySelectorAll("[data-img]").forEach(async el => {
-    const u = await imgUrl(el.dataset.img);
-    if(u){ el.style.backgroundImage = `url('${u}')`; el.style.backgroundSize = "cover"; el.style.backgroundPosition = "center"; el.textContent = ""; }
+/* ---- 관리자 ---- */
+$('admin-btn').onclick=function(){
+  if(S.admin){S.admin=false;syncAdmin();return}
+  var p=prompt('관리자 비밀번호를 입력하세요');if(p==null)return;
+  sha(p).then(function(h){if(h===S.pw.admin){S.admin=true;syncAdmin()}else alert('관리자 비밀번호가 올바르지 않습니다.')});
+};
+function syncAdmin(){
+  $('admin-btn').textContent=S.admin?'관리자 모드 ON':'관리자 모드';
+  $('admin-btn').className='pill'+(S.admin?' red':'');
+  $('tools').className='tools'+(S.admin?' show':'');
+  renderMenu();renderCard();
+}
+
+/* ---- 2단 드롭다운 (카테고리 → 항목) ---- */
+function catItems(c){return S.data.items.filter(function(i){return i.cat===c})}
+function renderMenu(){
+  var cs=S.data.cats;
+  $('sel-cat').innerHTML=cs.length?cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===S.cat?' selected':'')+'>'+esc(c.name)+'</option>'}).join(''):'<option value="">카테고리 없음</option>';
+  var its=S.cat?catItems(S.cat):[];
+  $('sel-item').innerHTML='<option value="" disabled'+(S.cur?'':' selected')+'>'+(its.length?'항목 선택':'항목 없음')+'</option>'+its.map(function(i){return '<option value="'+esc(i.id)+'"'+(i.id===S.cur?' selected':'')+'>'+esc(i.name||'(이름 없음)')+'</option>'}).join('');
+}
+$('sel-cat').onchange=function(){S.cat=this.value;S.cur=null;renderMenu();renderCard()};
+$('sel-item').onchange=function(){S.cur=this.value;renderCard()};
+
+/* ---- 카드 ---- */
+function curItem(){return S.data.items.find(function(i){return i.id===S.cur})}
+function cardHtml(it,edit){
+  var img=it.img?'<img src="'+it.img+'" alt="">':'<div class="ph">'+(edit?'이미지를 눌러 추가':'이미지 없음')+'</div>';
+  return '<div class="card" id="card"><div class="imgbox'+(edit?' edit':'')+'" id="imgbox">'+img+'</div>'+
+    '<h2'+(edit?' class="ed" contenteditable="true" data-f="name" data-ph="이름"':'')+'>'+esc(it.name)+'</h2>'+
+    (edit||it.tag?'<div class="tag'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-f="tag" data-ph="태그"':'')+'>'+esc(it.tag)+'</div>':'')+
+    '<div class="memo'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-f="memo" data-ph="메모"':'')+'>'+esc(it.memo)+'</div></div>';
+}
+function renderCard(){
+  var v=$('viewer'),it=curItem();
+  if(!it){v.innerHTML='<div class="card"><div class="empty">'+(S.data.cats.length?'위쪽 메뉴에서 항목을 선택하세요':(S.admin?'“+ 카테고리”로 첫 카테고리를 만들어보세요':'아직 등록된 내용이 없습니다'))+'</div></div>';$('save-img').style.display='none';return}
+  $('save-img').style.display='';
+  v.innerHTML=cardHtml(it,S.admin)+(S.admin?
+    '<div class="bar"><select id="mv-cat">'+S.data.cats.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===it.cat?' selected':'')+'>'+esc(c.name)+'로 이동</option>'}).join('')+'</select><button id="mv-up">◀ 앞으로</button><button id="mv-dn">뒤로 ▶</button><button class="danger" id="del">이 항목 삭제</button></div>':'');
+  if(!S.admin)return;
+  var t;
+  v.querySelectorAll('[data-f]').forEach(function(el){
+    el.onkeydown=function(e){if(e.key==='Enter'&&el.dataset.f!=='memo'){e.preventDefault();el.blur()}};
+    el.oninput=function(){it[el.dataset.f]=el.innerText.replace(/\n$/,'');clearTimeout(t);t=setTimeout(save,400)};
+    el.onblur=function(){save();if(el.dataset.f==='name')renderMenu()};
   });
+  $('imgbox').onclick=function(){$('swap-file').click()};
+  $('mv-cat').onchange=function(){it.cat=this.value;save();S.cat=it.cat;renderMenu();renderCard()};
+  function shift(d){var arr=S.data.items,i=arr.indexOf(it),sib=arr.map(function(x,k){return x.cat===it.cat?k:-1}).filter(function(k){return k>-1}),p=sib.indexOf(i),q=p+d;if(q<0||q>=sib.length)return;var j=sib[q];arr[i]=arr[j];arr[j]=it;save();renderMenu()}
+  $('mv-up').onclick=function(){shift(-1)};$('mv-dn').onclick=function(){shift(1)};
+  $('del').onclick=function(){if(!confirm('이 항목을 삭제할까요? 되돌릴 수 없습니다.'))return;S.data.items=S.data.items.filter(function(x){return x!==it});S.cur=null;save();renderMenu();renderCard()};
 }
-function shrink(file){ // 가로 800px 이하 JPG로 줄여요
-  return new Promise((res, rej) => {
-    const img = new Image();
-    img.onload = () => {
-      const s = Math.min(1, 800/img.width), c = document.createElement("canvas");
-      c.width = img.width*s; c.height = img.height*s;
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      res(b2u(c.toDataURL("image/jpeg", .85).split(",")[1]));
-    };
-    img.onerror = rej; img.src = URL.createObjectURL(file);
-  });
-}
+$('swap-file').onchange=function(){
+  var f=this.files[0],it=curItem();this.value='';if(!f||!it)return;
+  readImg(f).then(function(d){it.img=d;save();renderCard()}).catch(function(){toast('이미지를 읽지 못했어요.')});
+};
+function readImg(file){return new Promise(function(res,rej){
+  var r=new FileReader();r.onerror=rej;
+  r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){
+    var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};
+  r.readAsDataURL(file)})}
 
-/* ---------- 화면 ---------- */
-function hue(t){ let h=0; for(const c of t) h=(h*31+c.charCodeAt(0))%360; return h; }
-const coverStyle = g => { const h = hue(g.title); return `background:linear-gradient(135deg,hsl(${h} 45% 42%),hsl(${(h+40)%360} 50% 30%))`; };
-const coverAttr = g => g.image ? ` data-img="${esc(g.image)}"` : "";
-const coverText = g => esc(g.title.trim().charAt(0));
-const stars = n => { n=Math.max(0,Math.min(5,+n||0)); return "★".repeat(n)+"☆".repeat(5-n); };
+/* ---- 카테고리 관리 ---- */
+function curCat(){return S.data.cats.find(function(c){return c.id===S.cat})}
+$('t-cat-add').onclick=function(){var n=(prompt('새 카테고리 이름')||'').trim();if(!n)return;var c={id:uid(),name:n};S.data.cats.push(c);S.cat=c.id;S.cur=null;save();renderMenu();renderCard()};
+$('t-cat-ren').onclick=function(){var c=curCat();if(!c)return;var n=(prompt('카테고리 이름',c.name)||'').trim();if(!n)return;c.name=n;save();renderMenu()};
+$('t-cat-del').onclick=function(){var c=curCat();if(!c)return;if(!confirm('“'+c.name+'” 카테고리와 안의 항목 '+catItems(c.id).length+'개를 모두 삭제할까요?'))return;
+  S.data.items=S.data.items.filter(function(i){return i.cat!==c.id});S.data.cats=S.data.cats.filter(function(x){return x!==c});
+  S.cat=S.data.cats.length?S.data.cats[0].id:null;S.cur=null;save();renderMenu();renderCard()};
+$('t-title').onclick=function(){var n=(prompt('사이트 제목',S.data.title)||'').trim();if(!n)return;S.data.title=n;$('title').textContent=n;document.title=n;save()};
 
-function renderChips(){
-  $("chips").innerHTML = STATUSES.map(s =>
-    `<button class="chip" type="button" aria-pressed="${s===status}" data-s="${s}">${s}</button>`).join("");
-}
-function render(){
-  const q = query.trim().toLowerCase();
-  const list = GAMES.filter(g =>
-    (status==="전체" || g.status===status) &&
-    (!q || (g.title+" "+g.genre+" "+g.platform).toLowerCase().includes(q)));
-  $("count").textContent = `전체 ${GAMES.length}개 중 ${list.length}개 표시`;
-  $("grid").innerHTML = list.length ? list.map(g => `
-    <button class="card" type="button" data-i="${GAMES.indexOf(g)}">
-      <div class="cover" style="${coverStyle(g)}"${coverAttr(g)}>${coverText(g)}</div>
-      <div class="info">
-        <p class="title">${esc(g.title)}</p>
-        <p class="meta">${esc(g.platform)} · ${esc(g.genre)}</p>
-        <div class="row"><span class="st ${cls[g.status]||""}">${esc(g.status)}</span><span class="stars">${stars(g.rating)}</span></div>
-      </div></button>`).join("")
-    : `<p class="empty">${GAMES.length ? "조건에 맞는 게임이 없어요. 필터나 검색어를 바꿔 보세요." : "아직 기록이 없어요. + 게임 추가로 첫 게임을 기록해 보세요."}</p>`;
-  hydrate($("grid"));
-}
-function openDetail(i){
-  const g = GAMES[i];
-  $("dbody").innerHTML = `
-    <div class="cover d-cover" style="${coverStyle(g)}"${coverAttr(g)}>${coverText(g)}</div>
-    <div class="d-body">
-      <h2>${esc(g.title)}</h2>
-      <p class="meta">${esc(g.platform)} · ${esc(g.genre)}</p>
-      <dl>
-        <dt>상태</dt><dd class="st ${cls[g.status]||""}">${esc(g.status)}</dd>
-        <dt>평점</dt><dd class="stars">${stars(g.rating)}</dd>
-        <dt>플레이 시간</dt><dd>${esc(g.hours)}시간</dd>
-        <dt>플레이 기간</dt><dd>${esc(g.period)}</dd>
-      </dl>
-      <p class="memo">${esc(g.memo)}</p>
-      <div class="acts"><button class="btn" type="button" data-edit="${i}">수정</button><button class="btn danger" type="button" data-del="${i}">삭제</button></div>
-    </div>`;
-  hydrate($("dbody")); $("dlg").showModal();
-}
-function openForm(g){
-  editId = g ? g.id : null; editImage = g ? (g.image||"") : "";
-  $("f_h").textContent = g ? "게임 수정" : "게임 추가";
-  $("f_title").value = g?.title || ""; $("f_platform").value = g?.platform || "";
-  $("f_genre").value = g?.genre || ""; $("f_status").value = g?.status || "클리어";
-  $("f_rating").value = g?.rating || 5; $("f_hours").value = g?.hours ?? 0;
-  $("f_period").value = g?.period || ""; $("f_memo").value = g?.memo || "";
-  $("f_image").value = ""; $("f_msg").textContent = "";
-  $("fdlg").showModal();
-}
-
-$("chips").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if(!b) return; status = b.dataset.s; renderChips(); render(); });
-$("q").addEventListener("input", e => { query = e.target.value; render(); });
-$("grid").addEventListener("click", e => { const c = e.target.closest("[data-i]"); if(c) openDetail(+c.dataset.i); });
-$("close").addEventListener("click", () => $("dlg").close());
-$("dlg").addEventListener("click", e => { if(e.target === $("dlg")) $("dlg").close(); });
-$("add").addEventListener("click", () => openForm(null));
-$("f_cancel").addEventListener("click", () => $("fdlg").close());
-
-$("dbody").addEventListener("click", async e => {
-  const ed = e.target.closest("[data-edit]"), de = e.target.closest("[data-del]");
-  if(ed){ const g = GAMES[+ed.dataset.edit]; $("dlg").close(); openForm(g); }
-  if(de){
-    const g = GAMES[+de.dataset.del];
-    if(!confirm(`'${g.title}'을(를) 삭제할까요?`)) return;
-    de.disabled = true; de.textContent = "삭제 중...";
-    try{ await mutate(a => a.filter(x => x.id !== g.id), "Update data"); $("dlg").close(); }
-    catch(err){ alert("삭제 실패: "+err.message); de.disabled = false; de.textContent = "삭제"; }
+/* ---- 새 항목 추가 ---- */
+$('t-add').onclick=function(){
+  if(!S.data.cats.length){alert('먼저 카테고리를 만들어주세요.');return}
+  $('a-cat').innerHTML=S.data.cats.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===S.cat?' selected':'')+'>'+esc(c.name)+'</option>'}).join('');
+  ['a-name','a-tag','a-memo'].forEach(function(i){$(i).value=''});$('a-file').value='';$('a-err').textContent='';
+  $('add-ov').style.display='flex';
+};
+$('a-cancel').onclick=function(){$('add-ov').style.display='none'};
+$('a-ok').onclick=function(){
+  var name=$('a-name').value.trim(),f=$('a-file').files[0];
+  if(!name){$('a-err').textContent='이름을 입력해주세요.';return}
+  function fin(img){
+    var it={id:uid(),cat:$('a-cat').value,name:name,tag:$('a-tag').value.trim(),memo:$('a-memo').value,img:img||''};
+    S.data.items.push(it);S.cat=it.cat;S.cur=it.id;save();
+    $('add-ov').style.display='none';renderMenu();renderCard();
   }
-});
+  if(f)readImg(f).then(fin).catch(function(){$('a-err').textContent='이미지를 읽지 못했어요.'});else fin('');
+};
 
-$("form").addEventListener("submit", async e => {
-  e.preventDefault();
-  const btn = $("f_save"), msg = $("f_msg");
-  btn.disabled = true; msg.textContent = "저장 중... (몇 초 걸려요)";
-  try{
-    const g = { id: editId || String(Date.now()), title: $("f_title").value.trim(),
-      platform: $("f_platform").value.trim(), genre: $("f_genre").value.trim(),
-      status: $("f_status").value, rating: +$("f_rating").value, hours: +$("f_hours").value || 0,
-      period: $("f_period").value.trim(), image: editImage, memo: $("f_memo").value };
-    const file = $("f_image").files[0];
-    if(file){
-      const name = "images/"+Date.now()+".bin";
-      await put(name, u2b(await enc(await shrink(file))), "Add cover image");
-      g.image = name;
-    }
-    await mutate(a => { const i = a.findIndex(x => x.id === g.id); if(i>=0) a[i] = g; else a.unshift(g); return a; }, "Update data");
-    $("fdlg").close();
-  }catch(err){ msg.textContent = "저장 실패: "+err.message; }
-  btn.disabled = false;
-});
+/* ---- 비밀번호 변경 ---- */
+$('t-pw').onclick=function(){$('p-view').value='';$('p-admin').value='';$('pw-ov').style.display='flex'};
+$('p-cancel').onclick=function(){$('pw-ov').style.display='none'};
+$('p-ok').onclick=function(){
+  var a=$('p-view').value,b=$('p-admin').value;
+  Promise.all([a?sha(a):null,b?sha(b):null]).then(function(h){
+    if(h[0])S.pw.view=h[0];if(h[1])S.pw.admin=h[1];
+    lset(PWK,JSON.stringify(S.pw));lset(OKK,S.pw.view);
+    $('pw-ov').style.display='none';toast('비밀번호가 변경되었어요.');
+  });
+};
 
-function setTheme(t){
-  document.documentElement.dataset.theme = t;
-  $("theme").textContent = t==="dark" ? "라이트 모드" : "다크 모드";
-  try{ localStorage.setItem("theme", t); }catch(e){}
+/* ---- 저장 기능 ---- */
+function saveFile(name,data){
+  var blob=data instanceof Blob?data:new Blob([data]);
+  var isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if(isIOS&&/^image\//.test(blob.type)){
+    $('img-ov-img').src=URL.createObjectURL(blob);$('img-ov').style.display='flex';return;
+  }
+  var url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},10000);
 }
-$("theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme==="dark" ? "light" : "dark"));
-let savedTheme = null; try{ savedTheme = localStorage.getItem("theme"); }catch(e){}
-setTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$('t-backup').onclick=function(){saveFile('archive-backup.json',new Blob([JSON.stringify(S.data)],{type:'application/json'}))};
+$('t-restore').onclick=function(){$('restore-file').click()};
+$('restore-file').onchange=function(){
+  var f=this.files[0];this.value='';if(!f)return;
+  var r=new FileReader();r.onload=function(){
+    try{var d=JSON.parse(r.result);if(!d.cats||!d.items)throw 0;
+      if(!confirm('현재 데이터를 백업 파일 내용으로 바꿀까요?'))return;
+      S.data=d;S.cat=d.cats.length?d.cats[0].id:null;S.cur=null;save();
+      $('title').textContent=d.title||'내 취미 아카이브';renderMenu();renderCard();toast('불러왔어요.');
+    }catch(e){toast('올바른 백업 파일이 아니에요.')}
+  };r.readAsText(f);
+};
+$('save-img').onclick=function(){
+  var it=curItem();if(!it||typeof html2canvas!=='function'){toast('저장할 항목이 없어요.');return}
+  var b=$('save-img'),prev=b.textContent;b.textContent='생성 중...';b.disabled=true;
+  var w=document.createElement('div');
+  w.style.cssText='position:fixed;left:-99999px;top:0;width:480px;font-family:inherit';
+  w.innerHTML=cardHtml(it,false);document.body.appendChild(w);
+  var el=w.firstChild,imgs=[].slice.call(el.querySelectorAll('img'));
+  Promise.all(imgs.map(function(i){return i.decode?i.decode().catch(function(){}):0}))
+  .then(function(){return(document.fonts&&document.fonts.ready)||0})
+  .then(function(){return html2canvas(el,{backgroundColor:'#14161c',scale:2,useCORS:true})})
+  .then(function(c){
+    document.body.removeChild(w);b.textContent=prev;b.disabled=false;
+    c.toBlob(function(blob){
+      if(!blob){toast('이미지 생성에 실패했어요.');return}
+      var nm=String(it.name||'항목').replace(/[\/\\:*?"<>|]+/g,'_')+'.png';
+      saveFile(nm,blob);
+    },'image/png');
+  }).catch(function(){if(w.parentNode)document.body.removeChild(w);b.textContent=prev;b.disabled=false;toast('이미지 생성에 실패했어요.')});
+};
+$('img-ov-close').onclick=function(){$('img-ov').style.display='none'};
 
-/* ---------- 시작 ---------- */
-renderChips();
-(async () => {
-  try{ const r = await fetch("auth.json?t="+Date.now()); AUTH = r.ok ? await r.json() : null; }catch(e){ AUTH = null; }
-  const sp = savedPw();
-  if(AUTH && sp){ try{ await login(sp); enter(); return; }catch(e){ clearPw(); } }
-  gateUI(); $("g_wait").hidden = true; $("gform").hidden = false;
-})();
+initGate();
 </script>
 </body>
 </html>
