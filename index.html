@@ -20,13 +20,17 @@ button{cursor:pointer}
 .pill.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .pill.red{background:var(--red);color:#fff;border-color:var(--red)}
 .wrap{max-width:1400px;margin:0 auto}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:8px 12px;background:rgba(20,22,28,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--border);border-radius:12px}
 .topbar h1{font-size:18px;margin:0}
 .right{display:flex;gap:6px;flex-wrap:wrap}
 .menu{display:flex;gap:8px;margin-bottom:12px}
 .menu select{flex:1 1 0;min-width:0;padding:10px 12px;border-radius:10px;font-size:14px;background:var(--panel)}
-.tools{display:none;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding:8px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--gold);align-items:center}
-.tools.show{display:flex}
+.tools{display:none;gap:8px 18px;margin-bottom:12px;padding:10px 12px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--text);align-items:center}
+.tools.show{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.tools .th{grid-column:1/-1;color:var(--gold);font-size:11.5px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.tools .th b{font-weight:400;color:var(--text)}
+.tools .tg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tools .tgc{flex:0 0 56px;color:var(--gold);font-size:11px}
 .tools button{padding:4px 10px;font-size:11.5px}
 .card{text-align:var(--align);background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
 .imgbox{position:relative;border-radius:12px;overflow:hidden;background:var(--panel2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
@@ -101,16 +105,30 @@ button{cursor:pointer}
 .dtool button{padding:3px 9px;font-size:11px}
 .dtool label{display:inline-flex;align-items:center;gap:4px}
 .dtool .xdel{margin:0}
-.xdel.all{background:#7a2a30}
+.xdel.all{border-color:#8a3a40}
 .xb.solo .imgbox{flex:0 0 100%;width:100%}
 .addrow{display:flex;gap:8px;margin-top:16px}
 .addrow .xadd{margin-top:0;flex:1}
-#fab-save{display:none;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:90;padding:10px 18px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#fab-save{display:none}
+#ui-toggle.off{background:var(--gold);color:#000;border-color:var(--gold)}
 .tools label{display:inline-flex;align-items:center;gap:5px;color:var(--text)}
 .tools input[type=range]{padding:0;width:90px}
 .tools b{font-weight:400;color:var(--muted);min-width:22px}
 .tools select{padding:3px 6px;font-size:11.5px}
-.xdel{margin-top:6px;padding:3px 10px;font-size:11px;background:var(--red);color:#fff;border:none}
+.xdel{margin-top:6px;padding:3px 10px;font-size:11px;background:transparent;color:#ff8a92;border:1px solid #5c2b31}
+.xdel:hover{background:var(--red);color:#fff}
+.xbar{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.xbar button{padding:3px 8px;font-size:11px}
+.xpan{display:none;margin-top:6px;padding:4px 8px;background:var(--panel2);border:1px solid var(--border);border-radius:8px}
+.xpan.open{display:block}
+.xtog.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.xg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;font-size:11px;color:var(--muted)}
+.xg+.xg{border-top:1px dashed var(--border)}
+.xgc{flex:0 0 30px;color:var(--gold);font-size:10.5px}
+.xg button{padding:3px 8px;font-size:11px}
+.xg label{display:inline-flex;align-items:center;gap:4px}
+.xg .num{width:50px}
+#app.hide-ui .tools,#app.hide-ui .xtl,#app.hide-ui .rtool,#app.hide-ui .mtool,#app.hide-ui .dtool,#app.hide-ui .addrow,#app.hide-ui .xrc,#app.hide-ui .bar{display:none!important}
 .xadd{display:block;width:100%;margin-top:16px;padding:10px;border:1px dashed var(--border);background:var(--panel2);color:var(--muted);font-size:13px;border-radius:10px}
 .empty{color:var(--muted);text-align:center;padding:60px 20px}
 .bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
@@ -144,6 +162,8 @@ button{cursor:pointer}
   <div class="topbar">
     <h1 id="title">내 취미 아카이브</h1>
     <div class="right">
+      <button class="pill" id="ui-toggle" style="display:none" title="편집 버튼 보이기/숨기기 (마우스 우클릭도 가능)">🛠 편집 버튼</button>
+      <button class="pill on" id="fab-save" style="display:none">💾 중간저장</button>
       <button class="pill" id="save-img">📷 이미지 저장</button>
       <button class="pill" id="admin-btn">관리자 모드</button>
     </div>
@@ -153,21 +173,21 @@ button{cursor:pointer}
     <select id="sel-item"></select>
   </div>
   <div class="tools" id="tools">
-    <span>관리자 모드: 이미지를 누르면 교체, 글자를 누르면 바로 수정돼요.</span>
-    <button id="t-add">+ 새 항목</button>
-    <button id="t-cat-add">+ 카테고리</button>
-    <button id="t-cat-ren">카테고리 이름변경</button>
-    <button id="t-cat-del">카테고리 삭제</button>
-    <button id="t-title">사이트 제목</button>
-    <label>글꼴 <select id="t-font"></select></label>
-    <label>대표 글자 <input type="number" class="num" id="t-fsm-n" min="10" max="120">px</label>
-    <label>내용 글자 <input type="number" class="num" id="t-fsb-n" min="8" max="80">px</label>
-    <label>배경색 <input type="color" id="t-bgc" value="#14161c"></label>
-    <button id="t-bgi">배경 사진</button><button id="t-bgx">배경 초기화</button>
-    <label>글자 정렬 <select id="t-align"><option value="center">가운데</option><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label>
-    <button id="t-backup">백업 저장</button>
-    <button id="t-restore">백업 불러오기</button>
-    <button id="t-pw">비밀번호 변경</button>
+    <div class="th">관리자 모드 · 이미지를 누르면 교체, 글자를 누르면 바로 수정 · <b>마우스 우클릭</b>으로 편집 버튼 숨기기/보이기</div>
+    <div class="tg"><span class="tgc">항목</span><button id="t-add">+ 새 항목</button></div>
+    <div class="tg"><span class="tgc">카테고리</span><button id="t-cat-add">+ 추가</button><button id="t-cat-ren">이름 변경</button><button id="t-cat-del">삭제</button></div>
+    <div class="tg"><span class="tgc">글자</span>
+      <label>글꼴 <select id="t-font"></select></label>
+      <label>대표 <input type="number" class="num" id="t-fsm-n" min="10" max="120">px</label>
+      <label>내용 <input type="number" class="num" id="t-fsb-n" min="8" max="80">px</label>
+      <label>정렬 <select id="t-align"><option value="center">가운데</option><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label>
+    </div>
+    <div class="tg"><span class="tgc">사이트</span>
+      <button id="t-title">제목 변경</button>
+      <label>배경색 <input type="color" id="t-bgc" value="#14161c"></label>
+      <button id="t-bgi">배경 사진</button><button id="t-bgx">배경 초기화</button>
+    </div>
+    <div class="tg"><span class="tgc">데이터</span><button id="t-backup">백업 저장</button><button id="t-restore">백업 불러오기</button><button id="t-pw">비밀번호 변경</button></div>
   </div>
   <div id="viewer"></div>
 </div>
@@ -193,7 +213,6 @@ button{cursor:pointer}
 <input type="file" id="restore-file" accept="application/json" style="display:none">
 <input type="file" id="bg-file" accept="image/*" style="display:none">
 <input type="file" id="swap-file" accept="image/*" style="display:none">
-<button class="pill on" id="fab-save">💾 저장</button>
 <div id="toast"></div>
 
 <script>
@@ -308,7 +327,14 @@ $('t-bgx').onclick=function(){var o=stl();delete o.bgColor;delete o.bgImg;applyS
 $('t-align').onchange=function(){stl().align=this.value;applyStyle();save()};
 $('fab-save').onclick=function(){
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  if(save()){var d=new Date(),p=function(n){return('0'+n).slice(-2)};toast('저장했어요 ('+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+')')}};
+  if(save()){var d=new Date(),p=function(n){return('0'+n).slice(-2)};toast('중간저장 했어요 ('+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+')')}};
+function toggleUi(){S.hideUi=!S.hideUi;$('app').classList.toggle('hide-ui',S.hideUi);$('ui-toggle').classList.toggle('off',S.hideUi);
+  toast(S.hideUi?'편집 버튼을 숨겼어요 (우클릭 또는 🛠 버튼으로 다시 표시)':'편집 버튼을 표시했어요')}
+$('ui-toggle').onclick=toggleUi;
+document.addEventListener('contextmenu',function(e){
+  if(!S.admin)return;var t=e.target;
+  if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],.ov,#gate'))return;
+  e.preventDefault();toggleUi()});
 document.addEventListener('keydown',function(e){if(S.admin&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('fab-save').click()}});
 function uid(){return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')})}
@@ -360,7 +386,7 @@ $('admin-btn').onclick=function(){
 function syncAdmin(){
   $('admin-btn').textContent=S.admin?'관리자 모드 ON':'관리자 모드';
   $('admin-btn').className='pill'+(S.admin?' red':'');
-  $('tools').className='tools'+(S.admin?' show':'');$('fab-save').style.display=S.admin?'block':'none';
+  $('tools').className='tools'+(S.admin?' show':'');$('fab-save').style.display=S.admin?'inline-block':'none';$('ui-toggle').style.display=S.admin?'inline-block':'none';if(!S.admin){S.hideUi=false;$('app').classList.remove('hide-ui');$('ui-toggle').classList.remove('off')}
   renderMenu();renderCard();
 }
 
@@ -411,15 +437,17 @@ function extraHtml(it,edit){
       var empty=(!imgPart&&!sidePart)?' empty':'';
       var tools='';
       if(edit){
-        tools='<div class="xtl"><div class="mbtns">'+(hasImg&&showMemo?'<button type="button" class="mh" data-mh="'+key+'" title="누른 채로 끌어서 사진의 왼쪽/오른쪽/아래에 놓기">⠿ 메모 이동</button>':'')+
-          '<button type="button" class="mh" data-pg="'+key+'" title="누른 채로 끌어서 다른 칸의 위/아래/옆으로 옮기기">⠿ 칸 이동</button>'+
+        tools='<div class="xtl"><div class="xbar"><button type="button" class="mh" data-pg="'+key+'" title="누른 채로 끌어서 다른 칸의 위/아래/옆으로 옮기기">⠿ 칸 이동</button>'+
           (hasImg?'':'<button type="button" data-xaddimg="'+key+'">🖼 그림 추가</button>')+
-          (x.nm?'<button type="button" data-xaddmemo="'+key+'">✎ 메모 추가</button>':'')+'</div>'+
-          '<div class="mbtns">'+(hasImg?'<button type="button" class="xdel" data-xdelimg="'+key+'">그림 삭제</button>':'')+
-          (x.nm?'':'<button type="button" class="xdel" data-xdelmemo="'+key+'">메모 삭제</button>')+
-          '<button type="button" class="xdel all" data-xdel="'+key+'" title="그림과 메모를 함께 지우고 칸 자체를 없애요">칸 삭제</button></div>'+
-          ((hasImg||!x.nm)?'<div class="mnum">'+(hasImg?'<label>그림 <input type="number" class="num" min="10" max="100" placeholder="기본" value="'+(x.pw||'')+'" data-pw="'+key+'">%</label>':'')+
-          (x.nm?'':'<label>글자 <input type="number" class="num" min="8" max="80" placeholder="기본" value="'+(x.fs||'')+'" data-fs="'+key+'">px</label>')+'</div>':'')+'</div>';
+          (x.nm?'<button type="button" data-xaddmemo="'+key+'">✎ 메모 추가</button>':'')+
+          '<button type="button" class="xtog" data-xtog title="이 칸의 위치·크기·삭제 설정 열기/닫기">⚙ 설정</button></div>'+
+          '<div class="xpan">'+
+          (hasImg&&showMemo?'<div class="xg"><span class="xgc">위치</span><button type="button" class="mh" data-mh="'+key+'" title="누른 채로 끌어서 사진의 왼쪽/오른쪽/아래에 놓기">⠿ 메모 위치 이동</button></div>':'')+
+          ((hasImg||!x.nm)?'<div class="xg"><span class="xgc">크기</span>'+(hasImg?'<label>그림 <input type="number" class="num" min="10" max="100" placeholder="기본" value="'+(x.pw||'')+'" data-pw="'+key+'">%</label>':'')+
+          (x.nm?'':'<label>글자 <input type="number" class="num" min="8" max="80" placeholder="기본" value="'+(x.fs||'')+'" data-fs="'+key+'">px</label>')+'</div>':'')+
+          '<div class="xg"><span class="xgc">삭제</span>'+(hasImg?'<button type="button" class="xdel" data-xdelimg="'+key+'">그림</button>':'')+
+          (x.nm?'':'<button type="button" class="xdel" data-xdelmemo="'+key+'">메모</button>')+
+          '<button type="button" class="xdel all" data-xdel="'+key+'" title="그림과 메모를 함께 지우고 칸 자체를 없애요">칸 전체</button></div></div></div>';
       }
       return '<div class="xc"><div class="xb '+pos+solo+(edit&&!hasImg?' noimg':'')+empty+'" data-xk="'+key+'">'+imgPart+sidePart+(empty?'<span>빈 칸</span>':'')+'</div>'+tools+'</div>';
     }
@@ -451,7 +479,7 @@ function renderCard(){
   if(!it){v.innerHTML='<div class="card"><div class="empty">'+(S.data.cats.length?'위쪽 메뉴에서 항목을 선택하세요':(S.admin?'“+ 카테고리”로 첫 카테고리를 만들어보세요':'아직 등록된 내용이 없습니다'))+'</div></div>';$('save-img').style.display='none';return}
   $('save-img').style.display='';
   v.innerHTML=cardHtml(it,S.admin)+(S.admin?
-    '<div class="bar"><select id="mv-cat">'+S.data.cats.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===it.cat?' selected':'')+'>'+esc(c.name)+'로 이동</option>'}).join('')+'</select><button class="danger" id="del">이 항목 삭제</button><button class="pill on" id="bar-save">💾 저장</button></div>':'');
+    '<div class="bar"><select id="mv-cat">'+S.data.cats.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===it.cat?' selected':'')+'>'+esc(c.name)+'로 이동</option>'}).join('')+'</select><button class="danger" id="del">이 항목 삭제</button><button class="pill on" id="bar-save">💾 중간저장</button></div>':'');
   if(!S.admin)return;
   var t;
   v.querySelectorAll('[data-f]').forEach(function(el){
@@ -488,6 +516,7 @@ function renderCard(){
     numWire(n,12,300,function(val){var row=it.rows[r];if(!row)return;row.isz=val;var im=n.closest('.dtool').previousElementSibling.querySelector('img');if(im)im.style.height=val+'px';clearTimeout(xt);xt=setTimeout(save,400)},
       function(){var row=it.rows[r];if(!row)return;delete row.isz;var im=n.closest('.dtool').previousElementSibling.querySelector('img');if(im)im.style.height='32px';clearTimeout(xt);xt=setTimeout(save,400)})});
   initPhotoDrag();
+  v.querySelectorAll('[data-xtog]').forEach(function(b){b.onclick=function(){var pn=b.closest('.xtl').querySelector('.xpan');b.classList.toggle('on',pn.classList.toggle('open'))}});
   v.querySelectorAll('[data-pg]').forEach(function(h){h.onpointerdown=function(e){
     e.preventDefault();
     var g=document.createElement('div');g.className='mghost';g.textContent='놓을 칸 위로 끌어주세요';
