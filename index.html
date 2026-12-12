@@ -44,6 +44,9 @@ button{cursor:pointer}
 .rows{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
 .rowx{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
 .xcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
+.xc{flex:none;min-width:0;display:flex;flex-direction:column}
+.xtl{margin-top:2px}
+.xb.empty{min-height:34px;border:1px dashed var(--border);border-radius:8px;color:var(--muted);font-size:11px;justify-content:center;align-items:center}
 .xb{flex:none;min-width:0;display:flex;gap:10px;align-items:flex-start}
 .xb.noimg .side{width:100%}
 .xb.pt{box-shadow:0 -6px 0 var(--gold)}
@@ -157,8 +160,8 @@ button{cursor:pointer}
     <button id="t-cat-del">카테고리 삭제</button>
     <button id="t-title">사이트 제목</button>
     <label>글꼴 <select id="t-font"></select></label>
-    <label>대표 글자 <input type="range" id="t-fsm" min="10" max="120" step="1"><input type="number" class="num" id="t-fsm-n" min="10" max="120">px</label>
-    <label>내용 글자 <input type="range" id="t-fsb" min="8" max="80" step="1"><input type="number" class="num" id="t-fsb-n" min="8" max="80">px</label>
+    <label>대표 글자 <input type="number" class="num" id="t-fsm-n" min="10" max="120">px</label>
+    <label>내용 글자 <input type="number" class="num" id="t-fsb-n" min="8" max="80">px</label>
     <label>배경색 <input type="color" id="t-bgc" value="#14161c"></label>
     <button id="t-bgi">배경 사진</button><button id="t-bgx">배경 초기화</button>
     <label>글자 정렬 <select id="t-align"><option value="center">가운데</option><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label>
@@ -289,13 +292,11 @@ function stl(){var o=S.data.style=S.data.style||{};if(!o.font)o.font='Jua';if(!o
 function applyStyle(){var o=stl(),r=document.documentElement.style;
   r.setProperty('--font',o.font==='system'?SYS:'"'+o.font+'",'+SYS);r.setProperty('--align',o.align);
   var bgc=o.bgColor||'#14161c';r.setProperty('--bg',bgc);document.body.style.backgroundImage=o.bgImg?'url("'+o.bgImg+'")':'';$('t-bgc').value=bgc;r.setProperty('--fs-main',o.fsMain+'px');r.setProperty('--fs-body',o.fsBody+'px');
-  $('t-fsm').value=o.fsMain;if(document.activeElement!==$('t-fsm-n'))$('t-fsm-n').value=o.fsMain;$('t-fsb').value=o.fsBody;if(document.activeElement!==$('t-fsb-n'))$('t-fsb-n').value=o.fsBody;
+  if(document.activeElement!==$('t-fsm-n'))$('t-fsm-n').value=o.fsMain;if(document.activeElement!==$('t-fsb-n'))$('t-fsb-n').value=o.fsBody;
   $('t-font').value=o.font;$('t-align').value=o.align}
 $('t-font').onchange=function(){stl().font=this.value;applyStyle();save()};
 var fst;
 function setFs(k,v){stl()[k]=v;applyStyle();clearTimeout(fst);fst=setTimeout(save,400)}
-$('t-fsm').oninput=function(){setFs('fsMain',+this.value)};
-$('t-fsb').oninput=function(){setFs('fsBody',+this.value)};
 numWire($('t-fsm-n'),10,120,function(v){setFs('fsMain',v)});
 numWire($('t-fsb-n'),8,80,function(v){setFs('fsBody',v)});
 var bgt;
@@ -400,17 +401,27 @@ function extraHtml(it,edit){
     var ncol=colCount(row);
     function cellHtml(x,c){
       if(!edit&&!x.img&&!x.memo)return '';
-      var key=r+':'+c,hasImg=!!x.img;
+      var key=r+':'+c,hasImg=!!x.img,showMemo=edit?!x.nm:!!x.memo;
       var pos=x.pos||(ncol>=4?'below':'right');
       var ist=x.pw?(pos==='below'?' style="width:'+x.pw+'%"':' style="flex:0 0 '+x.pw+'%;width:'+x.pw+'%"'):'';
       var mst=x.fs?' style="font-size:'+x.fs+'px"':'';
-      var solo=(!edit&&(!x.img||!x.memo))?' solo':'';
+      var solo=(!hasImg||!showMemo)?' solo':'';
       var imgPart=hasImg?'<div class="imgbox'+(edit?' edit':'')+'" data-xi="'+key+'"'+ist+'><img src="'+x.img+'" alt=""></div>':'';
-      var sidePart=(edit||x.memo)?'<div class="side"><div class="memo'+(edit?' ed':'')+'"'+mst+(edit?' contenteditable="true" data-xm="'+key+'" data-ph="메모"':'')+'>'+esc(x.memo)+'</div>'+
-        (edit?'<div class="mbtns">'+(hasImg?'<button type="button" class="mh" data-mh="'+key+'" title="누른 채로 끌어서 사진의 왼쪽/오른쪽/아래에 놓기">⠿ 메모 이동</button>':'')+'<button type="button" class="mh" data-pg="'+key+'" title="누른 채로 끌어서 다른 칸의 위/아래/옆으로 옮기기">⠿ 칸 이동</button>'+(hasImg?'':'<button type="button" data-xaddimg="'+key+'">🖼 그림 추가</button>')+'</div>'+
-        '<div class="mbtns">'+(hasImg?'<button type="button" class="xdel" data-xdelimg="'+key+'">그림 삭제</button>':'')+'<button type="button" class="xdel" data-xdelmemo="'+key+'">메모 삭제</button><button type="button" class="xdel all" data-xdel="'+key+'" title="그림과 메모를 함께 지우고 칸 자체를 없애요">칸 삭제</button></div>'+
-        '<div class="mnum">'+(hasImg?'<label>그림 <input type="number" class="num" min="10" max="100" placeholder="기본" value="'+(x.pw||'')+'" data-pw="'+key+'">%</label>':'')+'<label>글자 <input type="number" class="num" min="8" max="80" placeholder="기본" value="'+(x.fs||'')+'" data-fs="'+key+'">px</label></div>':'')+'</div>':'';
-      return '<div class="xb '+pos+solo+(edit&&!hasImg?' noimg':'')+'" data-xk="'+key+'">'+imgPart+sidePart+'</div>';
+      var sidePart=showMemo?'<div class="side"><div class="memo'+(edit?' ed':'')+'"'+mst+(edit?' contenteditable="true" data-xm="'+key+'" data-ph="메모"':'')+'>'+esc(x.memo)+'</div></div>':'';
+      var empty=(!imgPart&&!sidePart)?' empty':'';
+      var tools='';
+      if(edit){
+        tools='<div class="xtl"><div class="mbtns">'+(hasImg&&showMemo?'<button type="button" class="mh" data-mh="'+key+'" title="누른 채로 끌어서 사진의 왼쪽/오른쪽/아래에 놓기">⠿ 메모 이동</button>':'')+
+          '<button type="button" class="mh" data-pg="'+key+'" title="누른 채로 끌어서 다른 칸의 위/아래/옆으로 옮기기">⠿ 칸 이동</button>'+
+          (hasImg?'':'<button type="button" data-xaddimg="'+key+'">🖼 그림 추가</button>')+
+          (x.nm?'<button type="button" data-xaddmemo="'+key+'">✎ 메모 추가</button>':'')+'</div>'+
+          '<div class="mbtns">'+(hasImg?'<button type="button" class="xdel" data-xdelimg="'+key+'">그림 삭제</button>':'')+
+          (x.nm?'':'<button type="button" class="xdel" data-xdelmemo="'+key+'">메모 삭제</button>')+
+          '<button type="button" class="xdel all" data-xdel="'+key+'" title="그림과 메모를 함께 지우고 칸 자체를 없애요">칸 삭제</button></div>'+
+          ((hasImg||!x.nm)?'<div class="mnum">'+(hasImg?'<label>그림 <input type="number" class="num" min="10" max="100" placeholder="기본" value="'+(x.pw||'')+'" data-pw="'+key+'">%</label>':'')+
+          (x.nm?'':'<label>글자 <input type="number" class="num" min="8" max="80" placeholder="기본" value="'+(x.fs||'')+'" data-fs="'+key+'">px</label>')+'</div>':'')+'</div>';
+      }
+      return '<div class="xc"><div class="xb '+pos+solo+(edit&&!hasImg?' noimg':'')+empty+'" data-xk="'+key+'">'+imgPart+sidePart+(empty?'<span>빈 칸</span>':'')+'</div>'+tools+'</div>';
     }
     var groups=[];
     row.cells.forEach(function(x,c){if(!x.stk||!groups.length)groups.push([c]);else groups[groups.length-1].push(c)});
@@ -420,7 +431,7 @@ function extraHtml(it,edit){
     }).join('');
     if(!cells&&!edit)return '';
     var w=row.w||100;
-    var tool=edit?'<div class="rtool"><label>줄 크기 <input type="range" min="10" max="100" step="1" value="'+w+'" data-rw="'+r+'"><input type="number" class="num" min="10" max="100" value="'+w+'" data-rwn="'+r+'">%</label><button type="button" data-ro="'+r+'">원본 크기</button><button type="button" data-dv="'+r+':up">▲ 위에 구분선</button><button type="button" data-dv="'+r+':down">▼ 아래에 구분선</button></div>':'';
+    var tool=edit?'<div class="rtool"><label>줄 크기 <input type="number" class="num" min="10" max="100" value="'+w+'" data-rwn="'+r+'">%</label><button type="button" data-ro="'+r+'">원본 크기</button><button type="button" data-dv="'+r+':up">▲ 위에 구분선</button><button type="button" data-dv="'+r+':down">▼ 아래에 구분선</button></div>':'';
     var add=(edit&&ncol<MAXX)?'<div class="xrc"><button type="button" class="xright" data-xr="'+r+'" title="이 줄 오른쪽(새 열)에 사진 추가">+<br>그림</button><button type="button" class="xright" data-xrm="'+r+'" title="이 줄 오른쪽(새 열)에 메모만 추가">+<br>메모</button></div>':'';
     return '<div class="rowsec">'+tool+'<div class="rowx"'+(w<100?' style="width:'+w+'%"':'')+'>'+cells+add+'</div></div>';
   }).join('');
@@ -430,7 +441,7 @@ function extraHtml(it,edit){
 function cardHtml(it,edit){
   var img=it.img?'<img src="'+it.img+'" alt="">':'<div class="ph">'+(edit?'이미지를 눌러 추가':'이미지 없음')+'</div>';
   var mw=it.mainW;
-  var mtool=edit?'<div class="mtool"><label>대표 사진 크기 <input type="range" id="mw" min="10" max="100" step="1" value="'+(mw||60)+'"><input type="number" class="num" id="mw-n" min="10" max="100" placeholder="자동" value="'+(mw||'')+'">%</label><button type="button" id="mw-orig">원본 크기</button><button type="button" id="mw-auto">자동</button></div>':'';
+  var mtool=edit?'<div class="mtool"><label>대표 사진 크기 <input type="number" class="num" id="mw-n" min="10" max="100" placeholder="자동" value="'+(mw||'')+'">%</label><button type="button" id="mw-orig">원본 크기</button><button type="button" id="mw-auto">자동</button></div>':'';
   return '<div class="card" id="card">'+
     '<h2'+(edit?' class="ed" contenteditable="true" data-f="name" data-ph="이름"':'')+'>'+esc(it.name)+'</h2>'+
     '<div class="imgbox main'+(mw?' sized':'')+(edit?' edit':'')+'" id="imgbox"'+(mw?' style="width:'+mw+'%"':'')+'>'+img+'</div>'+mtool+extraHtml(it,edit)+'</div>';
@@ -450,20 +461,23 @@ function renderCard(){
   });
   $('imgbox').onclick=function(){S.swapIdx=null;$('swap-file').click()};
   var xt;
-  function apM(val){it.mainW=val;var bx=$('imgbox');bx.classList.add('sized');bx.style.width=val+'%';$('mw').value=val;if(document.activeElement!==$('mw-n'))$('mw-n').value=val;clearTimeout(xt);xt=setTimeout(save,400)}
-  $('mw').oninput=function(){apM(+this.value)};numWire($('mw-n'),10,100,apM);
+  function apM(val){it.mainW=val;var bx=$('imgbox');bx.classList.add('sized');bx.style.width=val+'%';if(document.activeElement!==$('mw-n'))$('mw-n').value=val;clearTimeout(xt);xt=setTimeout(save,400)}
+  numWire($('mw-n'),10,100,apM);
   initMemoDrag();
   v.querySelectorAll('[data-mh]').forEach(function(h){h.onpointerdown=function(e){
     e.preventDefault();
     var g=document.createElement('div');g.className='mghost';g.textContent='메모를 끌어서 놓으세요';
     g.style.left=(e.clientX+14)+'px';g.style.top=(e.clientY+14)+'px';document.body.appendChild(g);
-    dragM={id:e.pointerId,it:it,key:h.dataset.mh,xb:h.closest('.xb'),g:g,zone:null,sx:e.clientX,sy:e.clientY,moved:false}}});
+    dragM={id:e.pointerId,it:it,key:h.dataset.mh,xb:h.closest('.xc').querySelector('.xb'),g:g,zone:null,sx:e.clientX,sy:e.clientY,moved:false}}});
   v.querySelectorAll('[data-xdelimg]').forEach(function(b){b.onclick=function(){
     var bk=getBlock(it,b.dataset.xdelimg);if(!bk||!bk.img){toast('삭제할 그림이 없어요.');return}
     if(!confirm('이 그림만 삭제할까요? (메모는 그대로 남아요)'))return;bk.img='';save();renderCard()}});
   v.querySelectorAll('[data-xdelmemo]').forEach(function(b){b.onclick=function(){
-    var bk=getBlock(it,b.dataset.xdelmemo);if(!bk||!bk.memo){toast('삭제할 메모가 없어요.');return}
-    if(!confirm('이 메모만 삭제할까요? (그림은 그대로 남아요)'))return;bk.memo='';save();renderCard()}});
+    var bk=getBlock(it,b.dataset.xdelmemo);if(!bk)return;
+    if(bk.memo&&!confirm('이 메모를 삭제할까요? (메모 칸이 없어지고 그림은 그대로 남아요)'))return;
+    bk.memo='';bk.nm=true;delete bk.fs;save();renderCard()}});
+  v.querySelectorAll('[data-xaddmemo]').forEach(function(b){b.onclick=function(){
+    var bk=getBlock(it,b.dataset.xaddmemo);if(!bk)return;delete bk.nm;save();renderCard();focusMemo(b.dataset.xaddmemo)}});
   v.querySelectorAll('[data-dimg]').forEach(function(el){el.onclick=function(){S.swapIdx='d:'+el.dataset.dimg;$('swap-file').click()}});
   v.querySelectorAll('[data-dimgdel]').forEach(function(b){b.onclick=function(){
     var row=it.rows[+b.dataset.dimgdel];if(!row)return;if(!confirm('구분선 그림을 삭제할까요?'))return;row.img='';save();renderCard()}});
@@ -478,14 +492,14 @@ function renderCard(){
     e.preventDefault();
     var g=document.createElement('div');g.className='mghost';g.textContent='놓을 칸 위로 끌어주세요';
     g.style.left=(e.clientX+14)+'px';g.style.top=(e.clientY+14)+'px';document.body.appendChild(g);
-    dragP={id:e.pointerId,it:it,key:h.dataset.pg,xb:h.closest('.xb'),g:g,t:null,mode:null,after:false,sx:e.clientX,sy:e.clientY,moved:false}}});
+    dragP={id:e.pointerId,it:it,key:h.dataset.pg,xb:h.closest('.xc').querySelector('.xb'),g:g,t:null,mode:null,after:false,sx:e.clientX,sy:e.clientY,moved:false}}});
   function later(){clearTimeout(xt);xt=setTimeout(save,400)}
   v.querySelectorAll('[data-pw]').forEach(function(n){var key=n.dataset.pw;
-    numWire(n,10,100,function(val){var bk=getBlock(it,key);if(!bk)return;bk.pw=val;setPw(n.closest('.xb'),val);later()},
-      function(){var bk=getBlock(it,key);if(!bk)return;delete bk.pw;setPw(n.closest('.xb'),0);later()})});
+    numWire(n,10,100,function(val){var bk=getBlock(it,key);if(!bk)return;bk.pw=val;setPw(n.closest('.xc').querySelector('.xb'),val);later()},
+      function(){var bk=getBlock(it,key);if(!bk)return;delete bk.pw;setPw(n.closest('.xc').querySelector('.xb'),0);later()})});
   v.querySelectorAll('[data-fs]').forEach(function(n){var key=n.dataset.fs;
-    numWire(n,8,80,function(val){var bk=getBlock(it,key);if(!bk)return;bk.fs=val;n.closest('.side').querySelector('.memo').style.fontSize=val+'px';later()},
-      function(){var bk=getBlock(it,key);if(!bk)return;delete bk.fs;n.closest('.side').querySelector('.memo').style.fontSize='';later()})});
+    numWire(n,8,80,function(val){var bk=getBlock(it,key);if(!bk)return;bk.fs=val;n.closest('.xc').querySelector('.memo').style.fontSize=val+'px';later()},
+      function(){var bk=getBlock(it,key);if(!bk)return;delete bk.fs;n.closest('.xc').querySelector('.memo').style.fontSize='';later()})});
   $('mw-orig').onclick=function(){
     var im=$('imgbox').querySelector('img');if(!im||!im.naturalWidth){toast('먼저 대표 사진을 추가해주세요.');return}
     var inner=$('card').clientWidth-34;it.mainW=Math.max(20,Math.min(100,Math.round(im.naturalWidth/inner*100)));
@@ -517,11 +531,9 @@ function renderCard(){
     var r=+b.dataset.xrm,row=it.rows[r];if(!row||colCount(row)>=MAXX){toast('한 줄에는 최대 '+MAXX+'열까지예요.');return}
     row.cells.push({img:'',memo:''});save();renderCard();focusMemo(r+':'+(row.cells.length-1))}});
   v.querySelectorAll('[data-xaddimg]').forEach(function(b){b.onclick=function(){S.swapIdx=b.dataset.xaddimg;$('swap-file').click()}});
-  v.querySelectorAll('[data-rw]').forEach(function(rg){
-    var num=rg.parentNode.querySelector('[data-rwn]');
-    function apR(val){var row=it.rows[+rg.dataset.rw];if(!row)return;row.w=val;rg.value=val;if(document.activeElement!==num)num.value=val;
-      rg.closest('.rowsec').querySelector('.rowx').style.width=(val<100?val+'%':'');clearTimeout(xt);xt=setTimeout(save,400)}
-    rg.oninput=function(){apR(+rg.value)};numWire(num,10,100,apR)});
+  v.querySelectorAll('[data-rwn]').forEach(function(num){var r=+num.dataset.rwn;
+    numWire(num,10,100,function(val){var row=it.rows[r];if(!row)return;row.w=val;
+      num.closest('.rowsec').querySelector('.rowx').style.width=(val<100?val+'%':'');later()})});
   v.querySelectorAll('[data-dv]').forEach(function(b){b.onclick=function(){
     var p=b.dataset.dv.split(':'),r=+p[0];it.rows.splice(p[1]==='up'?r:r+1,0,{divider:true,label:''});save();renderCard()}});
   v.querySelectorAll('[data-dl]').forEach(function(el){
