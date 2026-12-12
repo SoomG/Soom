@@ -85,7 +85,15 @@ button{cursor:pointer}
 .divx.nolab{gap:0}
 .divx.nolab span{display:none}
 .divx .ed{min-width:90px;text-align:center;padding:2px 6px}
-.divx .xdel{margin:0}
+.divx .dmid{display:flex;align-items:center;gap:10px;max-width:80%}
+.dimg{display:block;width:auto;max-width:100%;border-radius:6px;object-fit:contain}
+.dimg.dedit{cursor:pointer;outline:1px dashed var(--border);outline-offset:2px}
+.dtool{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;margin:-10px 0 14px;font-size:11px;color:var(--muted)}
+.dtool button{padding:3px 9px;font-size:11px}
+.dtool label{display:inline-flex;align-items:center;gap:4px}
+.dtool .xdel{margin:0}
+.xdel.all{background:#7a2a30}
+.xb.solo .imgbox{flex:0 0 100%;width:100%}
 .addrow{display:flex;gap:8px;margin-top:16px}
 .addrow .xadd{margin-top:0;flex:1}
 #fab-save{display:none;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:90;padding:10px 18px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
@@ -359,9 +367,15 @@ function extraHtml(it,edit){
   norm(it);
   var rows=it.rows.map(function(row,r){
     if(row.divider){
-      var lab=row.label||'';
-      if(!edit)return '<div class="divx'+(lab?'':' nolab')+'"><span>'+esc(lab)+'</span></div>';
-      return '<div class="divx"><span class="ed" contenteditable="true" data-dl="'+r+'" data-ph="구분선 글자(선택)">'+esc(lab)+'</span><button type="button" class="xdel" data-ddel="'+r+'">× 삭제</button></div>';
+      var lab=row.label||'',dimg=row.img||'',isz=row.isz||32;
+      var fsz=row.fs?' style="font-size:'+row.fs+'px"':'';
+      var im=dimg?'<img class="dimg'+(edit?' dedit':'')+'" src="'+dimg+'" alt="" style="height:'+isz+'px"'+(edit?' data-dimg="'+r+'" title="누르면 그림 교체"':'')+'>':'';
+      if(!edit)return '<div class="divx'+(lab||dimg?'':' nolab')+'"><div class="dmid">'+im+(lab?'<span'+fsz+'>'+esc(lab)+'</span>':'')+'</div></div>';
+      return '<div class="divx"><div class="dmid">'+im+'<span class="ed" contenteditable="true" data-dl="'+r+'" data-ph="구분선 글자(선택)"'+fsz+'>'+esc(lab)+'</span></div></div>'+
+        '<div class="dtool"><button type="button" data-dimg="'+r+'">🖼 '+(dimg?'그림 교체':'그림 삽입')+'</button>'+(dimg?'<button type="button" data-dimgdel="'+r+'">그림 삭제</button>':'')+
+        '<label>글자 <input type="number" class="num" min="8" max="80" placeholder="기본" value="'+(row.fs||'')+'" data-dfs="'+r+'">px</label>'+
+        (dimg?'<label>그림 <input type="number" class="num" min="12" max="300" placeholder="32" value="'+(row.isz||'')+'" data-dis="'+r+'">px</label>':'')+
+        '<button type="button" class="xdel" data-ddel="'+r+'">× 구분선 삭제</button></div>';
     }
     var cells=row.cells.map(function(x,c){
       if(!edit&&!x.img&&!x.memo)return '';
@@ -370,10 +384,13 @@ function extraHtml(it,edit){
       var pos=x.pos||(row.cells.length>=4?'below':'right');
       var ist=x.pw?(pos==='below'?' style="width:'+x.pw+'%"':' style="flex:0 0 '+x.pw+'%;width:'+x.pw+'%"'):'';
       var mst=x.fs?' style="font-size:'+x.fs+'px"':'';
-      return '<div class="xb '+pos+'"><div class="imgbox'+(edit?' edit':'')+'" data-xi="'+key+'"'+ist+'>'+img+'</div>'+
-        '<div class="side"><div class="memo'+(edit?' ed':'')+'"'+mst+(edit?' contenteditable="true" data-xm="'+key+'" data-ph="메모"':'')+'>'+esc(x.memo)+'</div>'+
-        (edit?'<div class="mbtns"><button type="button" class="mh" data-mh="'+key+'" title="누른 채로 끌어서 사진의 왼쪽/오른쪽/아래에 놓기">⠿ 메모 이동</button><button type="button" class="mh" data-pg="'+key+'" title="누른 채로 끌어서 다른 칸 옆이나 다른 줄로 옮기기">⠿ 그림 이동</button><button type="button" class="xdel" data-xdel="'+key+'">× 삭제</button></div>'+
-        '<div class="mnum"><label>그림 <input type="number" class="num" min="10" max="100" placeholder="기본" value="'+(x.pw||'')+'" data-pw="'+key+'">%</label><label>글자 <input type="number" class="num" min="8" max="80" placeholder="기본" value="'+(x.fs||'')+'" data-fs="'+key+'">px</label></div>':'')+'</div></div>';
+      var solo=(!edit&&(!x.img||!x.memo))?' solo':'';
+      var imgPart=(edit||x.img)?'<div class="imgbox'+(edit?' edit':'')+'" data-xi="'+key+'"'+ist+'>'+img+'</div>':'';
+      var sidePart=(edit||x.memo)?'<div class="side"><div class="memo'+(edit?' ed':'')+'"'+mst+(edit?' contenteditable="true" data-xm="'+key+'" data-ph="메모"':'')+'>'+esc(x.memo)+'</div>'+
+        (edit?'<div class="mbtns"><button type="button" class="mh" data-mh="'+key+'" title="누른 채로 끌어서 사진의 왼쪽/오른쪽/아래에 놓기">⠿ 메모 이동</button><button type="button" class="mh" data-pg="'+key+'" title="누른 채로 끌어서 다른 칸 옆이나 다른 줄로 옮기기">⠿ 그림 이동</button></div>'+
+        '<div class="mbtns"><button type="button" class="xdel" data-xdelimg="'+key+'">그림 삭제</button><button type="button" class="xdel" data-xdelmemo="'+key+'">메모 삭제</button><button type="button" class="xdel all" data-xdel="'+key+'" title="그림과 메모를 함께 지우고 칸 자체를 없애요">칸 삭제</button></div>'+
+        '<div class="mnum"><label>그림 <input type="number" class="num" min="10" max="100" placeholder="기본" value="'+(x.pw||'')+'" data-pw="'+key+'">%</label><label>글자 <input type="number" class="num" min="8" max="80" placeholder="기본" value="'+(x.fs||'')+'" data-fs="'+key+'">px</label></div>':'')+'</div>':'';
+      return '<div class="xb '+pos+solo+'">'+imgPart+sidePart+'</div>';
     }).join('');
     if(!cells&&!edit)return '';
     var w=row.w||100;
@@ -415,6 +432,21 @@ function renderCard(){
     var g=document.createElement('div');g.className='mghost';g.textContent='메모를 끌어서 놓으세요';
     g.style.left=(e.clientX+14)+'px';g.style.top=(e.clientY+14)+'px';document.body.appendChild(g);
     dragM={id:e.pointerId,it:it,key:h.dataset.mh,xb:h.closest('.xb'),g:g,zone:null,sx:e.clientX,sy:e.clientY,moved:false}}});
+  v.querySelectorAll('[data-xdelimg]').forEach(function(b){b.onclick=function(){
+    var bk=getBlock(it,b.dataset.xdelimg);if(!bk||!bk.img){toast('삭제할 그림이 없어요.');return}
+    if(!confirm('이 그림만 삭제할까요? (메모는 그대로 남아요)'))return;bk.img='';save();renderCard()}});
+  v.querySelectorAll('[data-xdelmemo]').forEach(function(b){b.onclick=function(){
+    var bk=getBlock(it,b.dataset.xdelmemo);if(!bk||!bk.memo){toast('삭제할 메모가 없어요.');return}
+    if(!confirm('이 메모만 삭제할까요? (그림은 그대로 남아요)'))return;bk.memo='';save();renderCard()}});
+  v.querySelectorAll('[data-dimg]').forEach(function(el){el.onclick=function(){S.swapIdx='d:'+el.dataset.dimg;$('swap-file').click()}});
+  v.querySelectorAll('[data-dimgdel]').forEach(function(b){b.onclick=function(){
+    var row=it.rows[+b.dataset.dimgdel];if(!row)return;if(!confirm('구분선 그림을 삭제할까요?'))return;row.img='';save();renderCard()}});
+  v.querySelectorAll('[data-dfs]').forEach(function(n){var r=+n.dataset.dfs;
+    numWire(n,8,80,function(val){var row=it.rows[r];if(!row)return;row.fs=val;var sp=n.closest('.dtool').previousElementSibling.querySelector('span');if(sp)sp.style.fontSize=val+'px';clearTimeout(xt);xt=setTimeout(save,400)},
+      function(){var row=it.rows[r];if(!row)return;delete row.fs;var sp=n.closest('.dtool').previousElementSibling.querySelector('span');if(sp)sp.style.fontSize='';clearTimeout(xt);xt=setTimeout(save,400)})});
+  v.querySelectorAll('[data-dis]').forEach(function(n){var r=+n.dataset.dis;
+    numWire(n,12,300,function(val){var row=it.rows[r];if(!row)return;row.isz=val;var im=n.closest('.dtool').previousElementSibling.querySelector('img');if(im)im.style.height=val+'px';clearTimeout(xt);xt=setTimeout(save,400)},
+      function(){var row=it.rows[r];if(!row)return;delete row.isz;var im=n.closest('.dtool').previousElementSibling.querySelector('img');if(im)im.style.height='32px';clearTimeout(xt);xt=setTimeout(save,400)})});
   initPhotoDrag();
   v.querySelectorAll('[data-pg]').forEach(function(h){h.onpointerdown=function(e){
     e.preventDefault();
@@ -445,7 +477,7 @@ function renderCard(){
     el.onblur=save;
   });
   v.querySelectorAll('[data-xdel]').forEach(function(b){b.onclick=function(){
-    if(!confirm('이 사진 칸을 삭제할까요?'))return;
+    if(!confirm('그림과 메모를 모두 지우고 이 칸을 통째로 삭제할까요?'))return;
     var p=b.dataset.xdel.split(':'),row=it.rows[+p[0]];
     row.cells.splice(+p[1],1);if(!row.cells.length)it.rows.splice(+p[0],1);
     save();renderCard()}});
@@ -473,7 +505,8 @@ function renderCard(){
 }
 $('swap-file').onchange=function(){
   var f=this.files[0],it=curItem();this.value='';if(!f||!it)return;
-  readImg(f).then(function(d){if(S.swapIdx==null)it.img=d;else{var bk=getBlock(it,S.swapIdx);if(bk)bk.img=d}save();renderCard()}).catch(function(){toast('이미지를 읽지 못했어요.')});
+  var isD=typeof S.swapIdx==='string'&&S.swapIdx.charAt(0)==='d';
+  readImg(f,isD?500:undefined).then(function(d){if(S.swapIdx==null)it.img=d;else if(isD){var dr=it.rows[+S.swapIdx.slice(2)];if(dr)dr.img=d}else{var bk=getBlock(it,S.swapIdx);if(bk)bk.img=d}save();renderCard()}).catch(function(){toast('이미지를 읽지 못했어요.')});
 };
 function readImg(file,max,q){max=max||900;q=q||.82;return new Promise(function(res,rej){
   var r=new FileReader();r.onerror=rej;
