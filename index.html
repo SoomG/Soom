@@ -13,7 +13,7 @@
 :root{--font:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--align:center;--fs-main:22px;--fs-body:14px;color-scheme:dark;--bg:#14161c;--panel:#1c1f28;--panel2:#23262f;--border:#333744;--text:#f2f3f5;--muted:#9aa0ab;--blue:#4fa3e3;--gold:#e0b13a;--red:#e0505a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);padding:20px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);padding:20px;background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat}
 input,select,textarea,button{font-family:inherit;font-size:13px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px}
 button{cursor:pointer}
 .pill{border:1px solid var(--border);background:var(--panel2);color:var(--muted);font-size:12px;padding:6px 14px;border-radius:20px}
@@ -48,7 +48,7 @@ button{cursor:pointer}
 .xb .side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-self:stretch}
 .xb .memo{flex:1;min-height:80px;margin:0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);font-size:var(--fs-body);overflow-wrap:anywhere}
 .xb.left{flex-direction:row-reverse}
-.xb.below{flex-direction:column;gap:8px}
+.xb.below{flex-direction:column;gap:8px;align-items:center}
 .xb.below .imgbox{flex:none;width:100%}
 .xb.below .side{width:100%;align-self:stretch}
 .xb.below .memo{min-height:60px;padding:8px}
@@ -59,6 +59,14 @@ button{cursor:pointer}
 .xb.dl .imgbox{box-shadow:-7px 0 0 var(--blue)}
 .xb.db .imgbox{box-shadow:0 7px 0 var(--blue)}
 .mghost{position:fixed;pointer-events:none;z-index:999;background:var(--blue);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px}
+.mnum{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--muted)}
+.mnum label{display:inline-flex;align-items:center;gap:4px}
+.mnum .num{width:52px}
+.xb.pl{box-shadow:-6px 0 0 var(--gold)}
+.xb.pr{box-shadow:6px 0 0 var(--gold)}
+.xright.pn,.xadd.pn{outline:2px solid var(--gold)}
+.topbar h1{text-shadow:0 1px 5px rgba(0,0,0,.85)}
+.tools input[type=color]{padding:0;width:30px;height:22px;border:none;background:none;cursor:pointer}
 .num{width:58px;padding:3px 4px;text-align:center;font-size:11.5px}
 .xright{flex:0 0 40px;align-self:stretch;min-height:60px;border:1px dashed var(--border);background:var(--panel2);color:var(--muted);border-radius:10px;font-size:12px;padding:4px;line-height:1.3}
 @media(max-width:600px){.rowx{flex-wrap:wrap}.xb{flex:1 1 45%}.xright{flex:1 1 100%;min-height:36px}}
@@ -137,6 +145,8 @@ button{cursor:pointer}
     <label>글꼴 <select id="t-font"></select></label>
     <label>대표 글자 <input type="range" id="t-fsm" min="10" max="120" step="1"><input type="number" class="num" id="t-fsm-n" min="10" max="120">px</label>
     <label>내용 글자 <input type="range" id="t-fsb" min="8" max="80" step="1"><input type="number" class="num" id="t-fsb-n" min="8" max="80">px</label>
+    <label>배경색 <input type="color" id="t-bgc" value="#14161c"></label>
+    <button id="t-bgi">배경 사진</button><button id="t-bgx">배경 초기화</button>
     <label>글자 정렬 <select id="t-align"><option value="center">가운데</option><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label>
     <button id="t-backup">백업 저장</button>
     <button id="t-restore">백업 불러오기</button>
@@ -164,6 +174,7 @@ button{cursor:pointer}
 
 <div class="ov" id="img-ov" style="flex-direction:column;background:#111"><p style="color:#fff;font-size:14px">이미지를 길게 눌러서 저장하세요</p><img id="img-ov-img" style="max-width:100%;max-height:75vh;border-radius:8px"><button id="img-ov-close" style="margin-top:14px">닫기</button></div>
 <input type="file" id="restore-file" accept="application/json" style="display:none">
+<input type="file" id="bg-file" accept="image/*" style="display:none">
 <input type="file" id="swap-file" accept="image/*" style="display:none">
 <button class="pill on" id="fab-save">💾 저장</button>
 <div id="toast"></div>
@@ -178,9 +189,9 @@ function lset(k,v){try{localStorage.setItem(k,v);return true}catch(e){return fal
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},2600)}
 function load(){try{var d=JSON.parse(ls(KEY));if(d&&d.cats&&d.items)S.data=d}catch(e){}}
 function save(){var ok=lset(KEY,JSON.stringify(S.data));if(!ok)toast('저장 공간이 부족해요. 백업 후 이미지를 정리해주세요.');return ok}
-function numWire(num,min,max,ap){
+function numWire(num,min,max,ap,onEmpty){
   num.oninput=function(){var v=parseFloat(num.value);if(isFinite(v)&&v>=min&&v<=max)ap(Math.round(v))};
-  num.onchange=function(){if(num.value==='')return;var v=parseFloat(num.value);if(!isFinite(v))return;v=Math.max(min,Math.min(max,Math.round(v)));num.value=v;ap(v)}}
+  num.onchange=function(){if(num.value===''){if(onEmpty)onEmpty();return}var v=parseFloat(num.value);if(!isFinite(v))return;v=Math.max(min,Math.min(max,Math.round(v)));num.value=v;ap(v)}}
 var dragM=null;
 function initMemoDrag(){
   if(initMemoDrag.d)return;initMemoDrag.d=1;
@@ -201,12 +212,55 @@ function initMemoDrag(){
   }
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
 }
+function setPw(xb,pw){var bx=xb.querySelector('.imgbox');
+  if(!pw){bx.style.flex='';bx.style.width='';return}
+  if(xb.classList.contains('below')){bx.style.flex='';bx.style.width=pw+'%'}else{bx.style.flex='0 0 '+pw+'%';bx.style.width=pw+'%'}}
+var dragP=null;
+function movePhoto(it,key,d){
+  var p=key.split(':'),srcRow=it.rows[+p[0]],cell=srcRow&&srcRow.cells[+p[1]];if(!cell)return false;
+  if(d.mode==='cell'){
+    var q=d.t.querySelector('[data-xi]').dataset.xi.split(':'),dst=it.rows[+q[0]],tc=dst&&dst.cells[+q[1]];
+    if(!tc||tc===cell)return false;
+    if(dst!==srcRow&&dst.cells.length>=MAXX){toast('한 줄에는 최대 '+MAXX+'개까지예요.');return false}
+    srcRow.cells.splice(+p[1],1);dst.cells.splice(dst.cells.indexOf(tc)+(d.after?1:0),0,cell);
+  }else if(d.mode==='row'){
+    var dr=it.rows[+d.t.dataset.xr];if(!dr)return false;
+    if(dr!==srcRow&&dr.cells.length>=MAXX){toast('한 줄에는 최대 '+MAXX+'개까지예요.');return false}
+    srcRow.cells.splice(+p[1],1);dr.cells.push(cell);
+  }else if(d.mode==='new'){
+    srcRow.cells.splice(+p[1],1);it.rows.push({cells:[cell]});
+  }else return false;
+  if(!srcRow.cells.length){var i=it.rows.indexOf(srcRow);if(i>-1)it.rows.splice(i,1)}
+  return true}
+function initPhotoDrag(){
+  if(initPhotoDrag.d)return;initPhotoDrag.d=1;
+  function clr(d){if(d.t)d.t.classList.remove('pl','pr','pn')}
+  document.addEventListener('pointermove',function(e){
+    var d=dragP;if(!d||e.pointerId!==d.id)return;
+    if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>6)d.moved=true;
+    d.g.style.left=(e.clientX+14)+'px';d.g.style.top=(e.clientY+14)+'px';
+    clr(d);d.t=null;d.mode=null;
+    if(!d.moved)return;
+    var el=document.elementFromPoint(e.clientX,e.clientY),xb=el&&el.closest&&el.closest('.xb'),rb=el&&el.closest&&el.closest('[data-xr]'),nb=el&&el.closest&&el.closest('#x-add');
+    if(xb&&xb!==d.xb){var r=xb.getBoundingClientRect();d.after=e.clientX>r.left+r.width/2;d.t=xb;d.mode='cell';xb.classList.add(d.after?'pr':'pl')}
+    else if(rb){d.t=rb;d.mode='row';rb.classList.add('pn')}
+    else if(nb){d.t=nb;d.mode='new';nb.classList.add('pn')}
+    d.g.textContent=d.mode==='cell'?(d.after?'이 칸 오른쪽에 놓기 ▶':'◀ 이 칸 왼쪽에 놓기'):d.mode==='row'?'이 줄 끝에 놓기':d.mode==='new'?'새 줄에 놓기':'놓을 칸 위로 끌어주세요';
+  });
+  function end(e){
+    var d=dragP;if(!d||e.pointerId!==d.id)return;dragP=null;
+    d.g.remove();clr(d);
+    if(d.moved&&d.mode&&movePhoto(d.it,d.key,d)){save();renderCard()}
+  }
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+}
 var FONTS=['Jua','Noto Sans KR','Noto Serif KR','Nanum Gothic','Nanum Myeongjo','Gothic A1','Do Hyeon','Black Han Sans','Gaegu','Gowun Dodum','Gowun Batang','Single Day','Hi Melody','Nanum Pen Script'];
 var SYS='"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 $('t-font').innerHTML='<option value="system">시스템 기본</option>'+FONTS.map(function(f){return '<option value="'+f+'" style="font-family:\''+f+'\'">'+f+'</option>'}).join('');
 function stl(){var o=S.data.style=S.data.style||{};if(!o.font)o.font='Jua';if(!o.align)o.align='center';if(!o.fsMain)o.fsMain=22;if(!o.fsBody)o.fsBody=14;return o}
 function applyStyle(){var o=stl(),r=document.documentElement.style;
-  r.setProperty('--font',o.font==='system'?SYS:'"'+o.font+'",'+SYS);r.setProperty('--align',o.align);r.setProperty('--fs-main',o.fsMain+'px');r.setProperty('--fs-body',o.fsBody+'px');
+  r.setProperty('--font',o.font==='system'?SYS:'"'+o.font+'",'+SYS);r.setProperty('--align',o.align);
+  var bgc=o.bgColor||'#14161c';r.setProperty('--bg',bgc);document.body.style.backgroundImage=o.bgImg?'url("'+o.bgImg+'")':'';$('t-bgc').value=bgc;r.setProperty('--fs-main',o.fsMain+'px');r.setProperty('--fs-body',o.fsBody+'px');
   $('t-fsm').value=o.fsMain;if(document.activeElement!==$('t-fsm-n'))$('t-fsm-n').value=o.fsMain;$('t-fsb').value=o.fsBody;if(document.activeElement!==$('t-fsb-n'))$('t-fsb-n').value=o.fsBody;
   $('t-font').value=o.font;$('t-align').value=o.align}
 $('t-font').onchange=function(){stl().font=this.value;applyStyle();save()};
@@ -216,6 +270,12 @@ $('t-fsm').oninput=function(){setFs('fsMain',+this.value)};
 $('t-fsb').oninput=function(){setFs('fsBody',+this.value)};
 numWire($('t-fsm-n'),10,120,function(v){setFs('fsMain',v)});
 numWire($('t-fsb-n'),8,80,function(v){setFs('fsBody',v)});
+var bgt;
+$('t-bgc').oninput=function(){stl().bgColor=this.value;applyStyle();clearTimeout(bgt);bgt=setTimeout(save,400)};
+$('t-bgi').onclick=function(){$('bg-file').click()};
+$('bg-file').onchange=function(){var f=this.files[0];this.value='';if(!f)return;
+  readImg(f,1600,.6).then(function(d){stl().bgImg=d;applyStyle();if(save())toast('배경 사진을 적용했어요.')}).catch(function(){toast('이미지를 읽지 못했어요.')})};
+$('t-bgx').onclick=function(){var o=stl();delete o.bgColor;delete o.bgImg;applyStyle();save();toast('배경을 초기화했어요.')};
 $('t-align').onchange=function(){stl().align=this.value;applyStyle();save()};
 $('fab-save').onclick=function(){
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -308,9 +368,12 @@ function extraHtml(it,edit){
       var key=r+':'+c;
       var img=x.img?'<img src="'+x.img+'" alt="">':'<div class="ph">'+(edit?'이미지를 눌러 추가':'이미지 없음')+'</div>';
       var pos=x.pos||(row.cells.length>=4?'below':'right');
-      return '<div class="xb '+pos+'"><div class="imgbox'+(edit?' edit':'')+'" data-xi="'+key+'">'+img+'</div>'+
-        '<div class="side"><div class="memo'+(edit?' ed':'')+'"'+(edit?' contenteditable="true" data-xm="'+key+'" data-ph="메모"':'')+'>'+esc(x.memo)+'</div>'+
-        (edit?'<div class="mbtns"><button type="button" class="mh" data-mh="'+key+'" title="누른 채로 끌어서 사진의 왼쪽/오른쪽/아래에 놓기">⠿ 메모 이동</button><button type="button" class="xdel" data-xdel="'+key+'">× 삭제</button></div>':'')+'</div></div>';
+      var ist=x.pw?(pos==='below'?' style="width:'+x.pw+'%"':' style="flex:0 0 '+x.pw+'%;width:'+x.pw+'%"'):'';
+      var mst=x.fs?' style="font-size:'+x.fs+'px"':'';
+      return '<div class="xb '+pos+'"><div class="imgbox'+(edit?' edit':'')+'" data-xi="'+key+'"'+ist+'>'+img+'</div>'+
+        '<div class="side"><div class="memo'+(edit?' ed':'')+'"'+mst+(edit?' contenteditable="true" data-xm="'+key+'" data-ph="메모"':'')+'>'+esc(x.memo)+'</div>'+
+        (edit?'<div class="mbtns"><button type="button" class="mh" data-mh="'+key+'" title="누른 채로 끌어서 사진의 왼쪽/오른쪽/아래에 놓기">⠿ 메모 이동</button><button type="button" class="mh" data-pg="'+key+'" title="누른 채로 끌어서 다른 칸 옆이나 다른 줄로 옮기기">⠿ 그림 이동</button><button type="button" class="xdel" data-xdel="'+key+'">× 삭제</button></div>'+
+        '<div class="mnum"><label>그림 <input type="number" class="num" min="10" max="100" placeholder="기본" value="'+(x.pw||'')+'" data-pw="'+key+'">%</label><label>글자 <input type="number" class="num" min="8" max="80" placeholder="기본" value="'+(x.fs||'')+'" data-fs="'+key+'">px</label></div>':'')+'</div></div>';
     }).join('');
     if(!cells&&!edit)return '';
     var w=row.w||100;
@@ -352,13 +415,26 @@ function renderCard(){
     var g=document.createElement('div');g.className='mghost';g.textContent='메모를 끌어서 놓으세요';
     g.style.left=(e.clientX+14)+'px';g.style.top=(e.clientY+14)+'px';document.body.appendChild(g);
     dragM={id:e.pointerId,it:it,key:h.dataset.mh,xb:h.closest('.xb'),g:g,zone:null,sx:e.clientX,sy:e.clientY,moved:false}}});
+  initPhotoDrag();
+  v.querySelectorAll('[data-pg]').forEach(function(h){h.onpointerdown=function(e){
+    e.preventDefault();
+    var g=document.createElement('div');g.className='mghost';g.textContent='놓을 칸 위로 끌어주세요';
+    g.style.left=(e.clientX+14)+'px';g.style.top=(e.clientY+14)+'px';document.body.appendChild(g);
+    dragP={id:e.pointerId,it:it,key:h.dataset.pg,xb:h.closest('.xb'),g:g,t:null,mode:null,after:false,sx:e.clientX,sy:e.clientY,moved:false}}});
+  function later(){clearTimeout(xt);xt=setTimeout(save,400)}
+  v.querySelectorAll('[data-pw]').forEach(function(n){var key=n.dataset.pw;
+    numWire(n,10,100,function(val){var bk=getBlock(it,key);if(!bk)return;bk.pw=val;setPw(n.closest('.xb'),val);later()},
+      function(){var bk=getBlock(it,key);if(!bk)return;delete bk.pw;setPw(n.closest('.xb'),0);later()})});
+  v.querySelectorAll('[data-fs]').forEach(function(n){var key=n.dataset.fs;
+    numWire(n,8,80,function(val){var bk=getBlock(it,key);if(!bk)return;bk.fs=val;n.closest('.side').querySelector('.memo').style.fontSize=val+'px';later()},
+      function(){var bk=getBlock(it,key);if(!bk)return;delete bk.fs;n.closest('.side').querySelector('.memo').style.fontSize='';later()})});
   $('mw-orig').onclick=function(){
     var im=$('imgbox').querySelector('img');if(!im||!im.naturalWidth){toast('먼저 대표 사진을 추가해주세요.');return}
     var inner=$('card').clientWidth-34;it.mainW=Math.max(20,Math.min(100,Math.round(im.naturalWidth/inner*100)));
     save();renderCard();toast('대표 사진을 원본 크기에 맞췄어요 ('+it.mainW+'%)')};
   v.querySelectorAll('[data-ro]').forEach(function(b){b.onclick=function(){
     var row=it.rows[+b.dataset.ro],sec=b.closest('.rowsec'),n=row.cells.length,total=0;
-    sec.querySelectorAll('.xb').forEach(function(xb){var im=xb.querySelector('img'),nw=(im&&im.naturalWidth)||200;total+=xb.classList.contains('below')?nw:2*nw});
+    sec.querySelectorAll('.xb').forEach(function(xb,i){var c=row.cells[i]||{},im=xb.querySelector('img'),nw=(im&&im.naturalWidth)||200,pv=c.pw||(xb.classList.contains('below')?100:50);total+=nw/(pv/100)});
     total+=12*(n-1);
     var inner=$('card').clientWidth-34;row.w=Math.max(30,Math.min(100,Math.round(total/inner*100)));
     save();renderCard();toast('이 줄을 원본 크기에 맞췄어요 ('+row.w+'%)')}});
@@ -399,12 +475,12 @@ $('swap-file').onchange=function(){
   var f=this.files[0],it=curItem();this.value='';if(!f||!it)return;
   readImg(f).then(function(d){if(S.swapIdx==null)it.img=d;else{var bk=getBlock(it,S.swapIdx);if(bk)bk.img=d}save();renderCard()}).catch(function(){toast('이미지를 읽지 못했어요.')});
 };
-function readImg(file){return new Promise(function(res,rej){
+function readImg(file,max,q){max=max||900;q=q||.82;return new Promise(function(res,rej){
   var r=new FileReader();r.onerror=rej;
   r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){
-    var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
     c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.src=r.result};
   r.readAsDataURL(file)})}
 
 /* ---- 카테고리 관리 ---- */
