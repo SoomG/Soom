@@ -222,7 +222,7 @@ button{cursor:pointer}
 <div id="toast"></div>
 
 <script>
-var KEY='arc_data_v1', PWK='arc_pw_v1', OKK='arc_ok_v1';
+var KEY='arc_data_v1', PWK='arc_pw_v1', OKK='arc_ok_v1', AOK='arc_admin_ok_v1';
 var S={data:{title:'내 취미 아카이브',cats:[],items:[]},admin:false,cat:null,cur:null,pw:null};
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -386,14 +386,16 @@ function enter(){
   load();
   S.cat=S.data.cats.length?S.data.cats[0].id:null;
   $('title').textContent=S.data.title;document.title=S.data.title;
-  applyStyle();renderMenu();renderCard();
+  applyStyle();
+  var ra=ls(AOK);
+  if(ra&&S.pw&&ra===S.pw.admin){S.admin=true;syncAdmin()}else{renderMenu();renderCard()}
 }
 
 /* ---- 관리자 ---- */
 $('admin-btn').onclick=function(){
-  if(S.admin){S.admin=false;syncAdmin();return}
+  if(S.admin){S.admin=false;try{localStorage.removeItem(AOK)}catch(e){}syncAdmin();return}
   var p=prompt('관리자 비밀번호를 입력하세요');if(p==null)return;
-  sha(p).then(function(h){if(h===S.pw.admin){S.admin=true;syncAdmin()}else alert('관리자 비밀번호가 올바르지 않습니다.')});
+  sha(p).then(function(h){if(h===S.pw.admin){S.admin=true;lset(AOK,S.pw.admin);syncAdmin()}else alert('관리자 비밀번호가 올바르지 않습니다.')});
 };
 function syncAdmin(){
   $('admin-btn').textContent=S.admin?'관리자 모드 ON':'관리자 모드';
@@ -639,7 +641,7 @@ $('p-ok').onclick=function(){
   var a=$('p-view').value,b=$('p-admin').value;
   Promise.all([a?sha(a):null,b?sha(b):null]).then(function(h){
     if(h[0])S.pw.view=h[0];if(h[1])S.pw.admin=h[1];
-    lset(PWK,JSON.stringify(S.pw));lset(OKK,S.pw.view);
+    lset(PWK,JSON.stringify(S.pw));lset(OKK,S.pw.view);if(S.admin)lset(AOK,S.pw.admin);
     $('pw-ov').style.display='none';toast('비밀번호가 변경되었어요.');
   });
 };
