@@ -188,6 +188,7 @@ button{cursor:pointer}
       <label>내용 <input type="number" class="num" id="t-fsb-n" min="8" max="80">px</label>
       <label>정렬 <select id="t-align"><option value="center">가운데</option><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label>
     </div>
+    <div class="tg"><span class="tgc">내 글꼴</span><button id="t-fontup">글꼴 파일 업로드</button><button id="t-fontdel">선택한 내 글꼴 삭제</button><span style="color:var(--muted);font-size:11px">ttf · otf · woff · woff2 (이 기기에만 저장돼요)</span></div>
     <div class="tg"><span class="tgc">사이트</span>
       <button id="t-title">제목 변경</button>
       <label>배경색 <input type="color" id="t-bgc" value="#14161c"></label>
@@ -217,6 +218,7 @@ button{cursor:pointer}
 
 <div class="ov" id="img-ov" style="flex-direction:column;background:#111"><p style="color:#fff;font-size:14px">이미지를 길게 눌러서 저장하세요</p><img id="img-ov-img" style="max-width:100%;max-height:75vh;border-radius:8px"><button id="img-ov-close" style="margin-top:14px">닫기</button></div>
 <input type="file" id="restore-file" accept="application/json" style="display:none">
+<input type="file" id="font-file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" style="display:none">
 <input type="file" id="bg-file" accept="image/*" style="display:none">
 <input type="file" id="swap-file" accept="image/*" style="display:none">
 <div id="toast"></div>
@@ -312,10 +314,55 @@ function initPhotoDrag(){
 }
 var FONTS=['Jua','Noto Sans KR','Noto Serif KR','Nanum Gothic','Nanum Myeongjo','Gothic A1','Do Hyeon','Black Han Sans','Gaegu','Gowun Dodum','Gowun Batang','Single Day','Hi Melody','Nanum Pen Script'];
 var SYS='"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-$('t-font').innerHTML='<option value="system">시스템 기본</option>'+FONTS.map(function(f){return '<option value="'+f+'" style="font-family:\''+f+'\'">'+f+'</option>'}).join('');
+S.fonts=[];S.faces={};
+function buildFontOptions(){
+  var h='<option value="system">시스템 기본</option>'+FONTS.map(function(f){return '<option value="'+f+'" style="font-family:\''+f+'\'">'+f+'</option>'}).join('');
+  if(S.fonts.length)h+='<optgroup label="내 글꼴 (업로드)">'+S.fonts.map(function(n){return '<option value="u:'+esc(n)+'" style="font-family:\'UF '+esc(n)+'\'">'+esc(n)+'</option>'}).join('')+'</optgroup>';
+  $('t-font').innerHTML=h;
+}
+buildFontOptions();
+function fdb(){return new Promise(function(res,rej){
+  if(!window.indexedDB){rej(new Error('no idb'));return}
+  var r=indexedDB.open('arc_fonts_v1',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('f',{keyPath:'name'})};
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function fop(mode,fn){return fdb().then(function(db){return new Promise(function(res,rej){
+  var q=fn(db.transaction('f',mode).objectStore('f'));q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function addFace(name,buf){
+  if(S.faces[name])try{document.fonts.delete(S.faces[name])}catch(e){}
+  var face=new FontFace('UF '+name,buf.slice(0));
+  return face.load().then(function(){document.fonts.add(face);S.faces[name]=face})}
+function loadCustomFonts(){
+  return fop('readonly',function(st){return st.getAll()}).then(function(list){
+    return Promise.all((list||[]).map(function(r){return addFace(r.name,r.buf).then(function(){if(S.fonts.indexOf(r.name)<0)S.fonts.push(r.name)}).catch(function(){})}))
+  }).then(function(){buildFontOptions();applyStyle()}).catch(function(){})}
+$('t-fontup').onclick=function(){$('font-file').click()};
+$('font-file').onchange=function(){
+  var f=this.files[0];this.value='';if(!f)return;
+  if(!/\.(ttf|otf|woff2?)$/i.test(f.name)){toast('ttf, otf, woff, woff2 파일만 쓸 수 있어요.');return}
+  if(f.size>40*1024*1024){toast('글꼴 파일이 너무 커요 (40MB 이하).');return}
+  var name=f.name.replace(/\.[^.]+$/,'').replace(/["'\\<>&]/g,'').trim().slice(0,40)||'내글꼴';
+  toast('글꼴을 불러오는 중...');
+  f.arrayBuffer().then(function(buf){
+    return addFace(name,buf).then(function(){return fop('readwrite',function(st){return st.put({name:name,buf:buf})})})
+  }).then(function(){
+    if(S.fonts.indexOf(name)<0)S.fonts.push(name);
+    stl().font='u:'+name;buildFontOptions();applyStyle();save();toast('글꼴 “'+name+'”을 적용했어요.');
+  }).catch(function(){toast('글꼴 파일을 읽거나 저장하지 못했어요.')});
+};
+$('t-fontdel').onclick=function(){
+  var cur=stl().font;
+  if(cur.indexOf('u:')!==0){toast('위 글꼴 목록에서 삭제할 “내 글꼴”을 먼저 선택해주세요.');return}
+  var name=cur.slice(2);if(!confirm('“'+name+'” 글꼴을 이 기기에서 삭제할까요?'))return;
+  fop('readwrite',function(st){return st.delete(name)}).catch(function(){}).then(function(){
+    if(S.faces[name]){try{document.fonts.delete(S.faces[name])}catch(e){}delete S.faces[name]}
+    S.fonts=S.fonts.filter(function(n){return n!==name});
+    stl().font='Jua';buildFontOptions();applyStyle();save();toast('삭제했어요.');
+  });
+};
 function stl(){var o=S.data.style=S.data.style||{};if(!o.font)o.font='Jua';if(!o.align)o.align='center';if(!o.fsMain)o.fsMain=22;if(!o.fsBody)o.fsBody=14;return o}
 function applyStyle(){var o=stl(),r=document.documentElement.style;
-  r.setProperty('--font',o.font==='system'?SYS:'"'+o.font+'",'+SYS);r.setProperty('--align',o.align);
+  r.setProperty('--font',o.font==='system'?SYS:o.font.indexOf('u:')===0?'"UF '+o.font.slice(2)+'","Jua",'+SYS:'"'+o.font+'",'+SYS);r.setProperty('--align',o.align);
   var bgc=o.bgColor||'#14161c';r.setProperty('--bg',bgc);document.body.style.backgroundImage=o.bgImg?'url("'+o.bgImg+'")':'';$('t-bgc').value=bgc;r.setProperty('--fs-main',o.fsMain+'px');r.setProperty('--fs-body',o.fsBody+'px');
   if(document.activeElement!==$('t-fsm-n'))$('t-fsm-n').value=o.fsMain;if(document.activeElement!==$('t-fsb-n'))$('t-fsb-n').value=o.fsBody;
   $('t-font').value=o.font;$('t-align').value=o.align}
@@ -386,7 +433,7 @@ function enter(){
   load();
   S.cat=S.data.cats.length?S.data.cats[0].id:null;
   $('title').textContent=S.data.title;document.title=S.data.title;
-  applyStyle();
+  applyStyle();loadCustomFonts();
   var ra=ls(AOK);
   if(ra&&S.pw&&ra===S.pw.admin){S.admin=true;syncAdmin()}else{renderMenu();renderCard()}
 }
