@@ -33,8 +33,19 @@ button{cursor:pointer}
 .tools .tgc{flex:0 0 56px;color:var(--gold);font-size:11px}
 .tools button{padding:4px 10px;font-size:11.5px}
 .card{text-align:var(--align);background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
-#card{width:794px;max-width:100%;min-height:1123px;margin:0 auto}
-#card.a4edit{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 1121px,rgba(224,177,58,.6) 1121px,rgba(224,177,58,.6) 1123px)}
+#viewer{overflow-x:auto}
+#card{position:relative;margin:0 auto}
+#card.pgv{max-width:100%}
+.a4line{position:absolute;left:0;right:0;height:0;border-top:3px solid #ffd54a;box-shadow:0 0 0 1px rgba(0,0,0,.7);z-index:40;pointer-events:none}
+.a4line span{position:absolute;right:6px;top:3px;background:#ffd54a;color:#000;font-size:11px;padding:2px 8px;border-radius:0 0 6px 6px;white-space:nowrap}
+.ptool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:7px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--muted)}
+.ptool .pc{color:var(--gold);font-size:11px;margin-right:2px}
+.ptool button{padding:3px 11px;font-size:11.5px}
+.ptool button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ptool .sep{width:1px;height:16px;background:var(--border);margin:0 4px}
+.ptool label{display:inline-flex;align-items:center;gap:4px}
+.ptool .num{width:64px}
+.ptool .hint{margin-left:auto;font-size:11px}
 .imgbox{position:relative;border-radius:12px;overflow:hidden;background:var(--panel2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
 .imgbox img{display:block;width:100%;height:auto}
 .imgbox .ph{color:var(--muted);font-size:13px;padding:40px 10px;text-align:center;width:100%}
@@ -81,7 +92,7 @@ button{cursor:pointer}
 .xb.pr{box-shadow:6px 0 0 var(--gold)}
 .xright.pn,.xadd.pn{outline:2px solid var(--gold)}
 .topbar h1{text-shadow:0 1px 5px rgba(0,0,0,.85)}
-.topbar,.menu,.tools,.xtl,.rtool,.mtool,.dtool,.addrow,.xrc,.bar,.box{zoom:var(--ui,1)}
+.topbar,.menu,.tools,.xtl,.rtool,.mtool,.dtool,.addrow,.xrc,.bar,.box,.ptool{zoom:var(--ui,1)}
 .uisz{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--panel2)}
 .uisz button{border:none;border-radius:0;background:transparent;color:var(--text);padding:6px 11px;font-size:12px}
 .uisz button:hover{background:var(--border)}
@@ -135,7 +146,7 @@ button{cursor:pointer}
 .xg button{padding:3px 8px;font-size:11px}
 .xg label{display:inline-flex;align-items:center;gap:4px}
 .xg .num{width:50px}
-#app.hide-ui .tools,#app.hide-ui .xtl,#app.hide-ui .rtool,#app.hide-ui .mtool,#app.hide-ui .dtool,#app.hide-ui .addrow,#app.hide-ui .xrc,#app.hide-ui .bar{display:none!important}
+#app.hide-ui .tools,#app.hide-ui .xtl,#app.hide-ui .rtool,#app.hide-ui .mtool,#app.hide-ui .dtool,#app.hide-ui .addrow,#app.hide-ui .xrc,#app.hide-ui .bar,#app.hide-ui .ptool{display:none!important}
 .xadd{display:block;width:100%;margin-top:16px;padding:10px;border:1px dashed var(--border);background:var(--panel2);color:var(--muted);font-size:13px;border-radius:10px}
 .empty{color:var(--muted);text-align:center;padding:60px 20px}
 .bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
@@ -190,7 +201,7 @@ button{cursor:pointer}
       <label>내용 <input type="number" class="num" id="t-fsb-n" min="8" max="80">px</label>
       <label>정렬 <select id="t-align"><option value="center">가운데</option><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label>
     </div>
-    <div class="tg"><span class="tgc">내 글꼴</span><button id="t-fontup">글꼴 파일 업로드</button><button id="t-fontdel">선택한 내 글꼴 삭제</button><span style="color:var(--muted);font-size:11px">ttf · otf · woff · woff2 (이 기기에만 저장돼요)</span></div>
+    <div class="tg"><span class="tgc">내 PC 글꼴</span><button id="t-fontpc">PC 글꼴 목록 불러오기</button><button id="t-fontname">글꼴 이름 직접 입력</button><span style="color:var(--muted);font-size:11px">PC에 설치된 글꼴을 그대로 써요 (크롬·엣지는 목록 불러오기 가능)</span></div>
     <div class="tg"><span class="tgc">사이트</span>
       <button id="t-title">제목 변경</button>
       <label>배경색 <input type="color" id="t-bgc" value="#14161c"></label>
@@ -204,6 +215,7 @@ button{cursor:pointer}
 <div class="ov" id="add-ov"><div class="box">
   <h3>새 항목 추가</h3>
   <select id="a-cat"></select>
+  <select id="a-paper"><option value="a4">용지: A4 (세로)</option><option value="a3">용지: A3 (세로)</option><option value="free">용지: 자유 형식</option></select>
   <input id="a-name" placeholder="이름">
   <input id="a-file" type="file" accept="image/*">
   <div class="err" id="a-err"></div>
@@ -220,7 +232,6 @@ button{cursor:pointer}
 
 <div class="ov" id="img-ov" style="flex-direction:column;background:#111"><p style="color:#fff;font-size:14px">이미지를 길게 눌러서 저장하세요</p><img id="img-ov-img" style="max-width:100%;max-height:75vh;border-radius:8px"><button id="img-ov-close" style="margin-top:14px">닫기</button></div>
 <input type="file" id="restore-file" accept="application/json" style="display:none">
-<input type="file" id="font-file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" style="display:none">
 <input type="file" id="bg-file" accept="image/*" style="display:none">
 <input type="file" id="swap-file" accept="image/*" style="display:none">
 <div id="toast"></div>
@@ -262,6 +273,47 @@ function setPw(xb,pw){var bx=xb.querySelector('.imgbox');
   if(!pw){bx.style.flex='';bx.style.width='';return}
   if(xb.classList.contains('below')){bx.style.flex='';bx.style.width=pw+'%'}else{bx.style.flex='0 0 '+pw+'%';bx.style.width=pw+'%'}}
 var dragP=null;
+function anchorsOf(root){
+  var rt=root.getBoundingClientRect().top,m={};
+  function add(k,e){if(!e)return;var r=e.getBoundingClientRect();m[k]={t:r.top-rt,b:r.bottom-rt}}
+  add('h2',root.querySelector('h2'));add('main',root.querySelector('.imgbox.main'));
+  root.querySelectorAll('[data-rr]').forEach(function(e){add('r'+e.dataset.rr,e)});
+  root.querySelectorAll('.xb[data-xk]').forEach(function(e){add('x'+e.dataset.xk,e)});
+  return m}
+function mapY(y,C,L){
+  var best=null,k,c;
+  for(k in C){if(k.charAt(0)!=='x'||!L[k])continue;c=C[k];if(y>=c.t&&y<=c.b&&(!best||(c.b-c.t)<(C[best].b-C[best].t)))best=k}
+  if(best){c=C[best];var l=L[best];return l.t+(c.b>c.t?(y-c.t)/(c.b-c.t):0)*(l.b-l.t)}
+  var pk=null;for(k in C){if(!L[k])continue;c=C[k];if(c.b<=y&&(!pk||c.b>C[pk].b))pk=k}
+  return pk?L[pk].b+(y-C[pk].b):y}
+function computeLines(){
+  var card=$('card'),it=curItem();
+  if(!card||!it||!S.admin)return;
+  card.querySelectorAll('.a4line').forEach(function(e){e.remove()});
+  var P=paperOf(it);if(!P.paged)return;
+  var tok=S.lt2=(S.lt2||0)+1;
+  var w=document.createElement('div');
+  w.style.cssText='position:fixed;left:-99999px;top:0;width:'+P.w+'px;font-family:inherit';
+  w.innerHTML=cardHtml(it,false);document.body.appendChild(w);
+  var el=w.firstChild;el.style.borderRadius='0';el.style.border='none';el.style.width=P.w+'px';
+  Promise.all([].slice.call(el.querySelectorAll('img')).map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(function(){
+    if(tok!==S.lt2||!$('card')){w.remove();return}
+    var H=el.offsetHeight,C=anchorsOf(el),L=anchorsOf($('card')),cur=$('card');
+    w.remove();
+    cur.querySelectorAll('.a4line').forEach(function(e){e.remove()});
+    for(var k=1;k*P.h<H;k++){
+      var y=mapY(k*P.h,C,L)-cur.clientTop,d=document.createElement('div');
+      d.className='a4line';d.style.top=y+'px';
+      d.innerHTML='<span>'+PNAME[P.t]+' '+k+'쪽 끝 ▲ · ▼ '+(k+1)+'쪽 시작</span>';cur.appendChild(d)}
+  }).catch(function(){w.remove()});
+}
+function scheduleLines(){clearTimeout(S.lt);S.lt=setTimeout(computeLines,250)}
+function setupLines(){
+  if(window.ResizeObserver&&$('card')){S.ro=new ResizeObserver(scheduleLines);S.ro.observe($('card'))}
+  scheduleLines()}
+window.addEventListener('resize',scheduleLines);
+$('viewer').addEventListener('input',scheduleLines);
+$('viewer').addEventListener('change',scheduleLines);
 function colCount(row){return row.cells.filter(function(c,i){return i===0||!c.stk}).length}
 function fixRow(row){if(row.cells.length&&row.cells[0].stk)row.cells[0].stk=false}
 function removeCell(row,i){var c=row.cells[i];row.cells.splice(i,1);if(!c.stk&&row.cells[i]&&row.cells[i].stk)row.cells[i].stk=false;fixRow(row);return c}
@@ -316,55 +368,40 @@ function initPhotoDrag(){
 }
 var FONTS=['Jua','Noto Sans KR','Noto Serif KR','Nanum Gothic','Nanum Myeongjo','Gothic A1','Do Hyeon','Black Han Sans','Gaegu','Gowun Dodum','Gowun Batang','Single Day','Hi Melody','Nanum Pen Script'];
 var SYS='"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-S.fonts=[];S.faces={};
+var LFK='arc_lf_v1';S.lf=[];try{S.lf=JSON.parse(ls(LFK))||[]}catch(e){}
+function cleanFont(n){return String(n||'').replace(/["'\\<>&]/g,'').trim().slice(0,60)}
 function buildFontOptions(){
+  var cur=(S.data.style&&S.data.style.font)||'';
   var h='<option value="system">시스템 기본</option>'+FONTS.map(function(f){return '<option value="'+f+'" style="font-family:\''+f+'\'">'+f+'</option>'}).join('');
-  if(S.fonts.length)h+='<optgroup label="내 글꼴 (업로드)">'+S.fonts.map(function(n){return '<option value="u:'+esc(n)+'" style="font-family:\'UF '+esc(n)+'\'">'+esc(n)+'</option>'}).join('')+'</optgroup>';
+  var list=S.lf.slice();if(cur.indexOf('l:')===0&&list.indexOf(cur.slice(2))<0)list.push(cur.slice(2));
+  if(list.length)h+='<optgroup label="내 PC 글꼴">'+list.map(function(n){return '<option value="l:'+esc(n)+'" style="font-family:\''+esc(n)+'\'">'+esc(n)+'</option>'}).join('')+'</optgroup>';
   $('t-font').innerHTML=h;
 }
 buildFontOptions();
-function fdb(){return new Promise(function(res,rej){
-  if(!window.indexedDB){rej(new Error('no idb'));return}
-  var r=indexedDB.open('arc_fonts_v1',1);
-  r.onupgradeneeded=function(){r.result.createObjectStore('f',{keyPath:'name'})};
-  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
-function fop(mode,fn){return fdb().then(function(db){return new Promise(function(res,rej){
-  var q=fn(db.transaction('f',mode).objectStore('f'));q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
-function addFace(name,buf){
-  if(S.faces[name])try{document.fonts.delete(S.faces[name])}catch(e){}
-  var face=new FontFace('UF '+name,buf.slice(0));
-  return face.load().then(function(){document.fonts.add(face);S.faces[name]=face})}
-function loadCustomFonts(){
-  return fop('readonly',function(st){return st.getAll()}).then(function(list){
-    return Promise.all((list||[]).map(function(r){return addFace(r.name,r.buf).then(function(){if(S.fonts.indexOf(r.name)<0)S.fonts.push(r.name)}).catch(function(){})}))
-  }).then(function(){buildFontOptions();applyStyle()}).catch(function(){})}
-$('t-fontup').onclick=function(){$('font-file').click()};
-$('font-file').onchange=function(){
-  var f=this.files[0];this.value='';if(!f)return;
-  if(!/\.(ttf|otf|woff2?)$/i.test(f.name)){toast('ttf, otf, woff, woff2 파일만 쓸 수 있어요.');return}
-  if(f.size>40*1024*1024){toast('글꼴 파일이 너무 커요 (40MB 이하).');return}
-  var name=f.name.replace(/\.[^.]+$/,'').replace(/["'\\<>&]/g,'').trim().slice(0,40)||'내글꼴';
-  toast('글꼴을 불러오는 중...');
-  f.arrayBuffer().then(function(buf){
-    return addFace(name,buf).then(function(){return fop('readwrite',function(st){return st.put({name:name,buf:buf})})})
-  }).then(function(){
-    if(S.fonts.indexOf(name)<0)S.fonts.push(name);
-    stl().font='u:'+name;buildFontOptions();applyStyle();save();toast('글꼴 “'+name+'”을 적용했어요.');
-  }).catch(function(){toast('글꼴 파일을 읽거나 저장하지 못했어요.')});
-};
-$('t-fontdel').onclick=function(){
-  var cur=stl().font;
-  if(cur.indexOf('u:')!==0){toast('위 글꼴 목록에서 삭제할 “내 글꼴”을 먼저 선택해주세요.');return}
-  var name=cur.slice(2);if(!confirm('“'+name+'” 글꼴을 이 기기에서 삭제할까요?'))return;
-  fop('readwrite',function(st){return st.delete(name)}).catch(function(){}).then(function(){
-    if(S.faces[name]){try{document.fonts.delete(S.faces[name])}catch(e){}delete S.faces[name]}
-    S.fonts=S.fonts.filter(function(n){return n!==name});
-    stl().font='Jua';buildFontOptions();applyStyle();save();toast('삭제했어요.');
-  });
-};
-function stl(){var o=S.data.style=S.data.style||{};if(!o.font)o.font='Jua';if(!o.align)o.align='center';if(!o.fsMain)o.fsMain=22;if(!o.fsBody)o.fsBody=14;return o}
+function setLocalFonts(names){
+  var seen={};S.lf=names.map(cleanFont).filter(function(n){if(!n||seen[n])return false;seen[n]=1;return true}).sort(function(a,b){return a.localeCompare(b,'ko')});
+  lset(LFK,JSON.stringify(S.lf));buildFontOptions();applyStyle()}
+function readPcFonts(){return window.queryLocalFonts().then(function(list){return list.map(function(f){return f.family})})}
+function fontInstalled(n){
+  var c=document.createElement('canvas').getContext&&document.createElement('canvas').getContext('2d');if(!c)return true;
+  var t='mmmmmmmmmmlliWW한글가나다',r=false;
+  ['monospace','serif','sans-serif'].forEach(function(b){c.font='72px '+b;var w0=c.measureText(t).width;c.font='72px "'+n+'",'+b;if(c.measureText(t).width!==w0)r=true});
+  return r}
+$('t-fontpc').onclick=function(){
+  if(!window.queryLocalFonts){toast('이 브라우저는 PC 글꼴 목록 불러오기를 지원하지 않아요. “글꼴 이름 직접 입력”을 써주세요. (크롬·엣지 권장)');return}
+  readPcFonts().then(function(names){setLocalFonts(names);toast('PC 글꼴 '+S.lf.length+'개를 불러왔어요. 글꼴 목록의 “내 PC 글꼴”에서 고르세요.')})
+  .catch(function(e){toast(e&&e.name==='NotAllowedError'?'글꼴 접근 권한이 허용되지 않았어요.':'PC 글꼴 목록을 불러오지 못했어요.')})};
+$('t-fontname').onclick=function(){
+  var n=cleanFont(prompt('PC에 설치된 글꼴 이름을 정확히 입력하세요.\n예: 맑은 고딕, 나눔고딕, Malgun Gothic'));if(!n)return;
+  if(!fontInstalled(n)&&!confirm('이 PC에서 “'+n+'” 글꼴을 찾지 못했어요. 그래도 사용할까요?\n(이름이 틀리면 기본 글꼴로 보여요)'))return;
+  if(S.lf.indexOf(n)<0){S.lf.push(n);S.lf.sort(function(a,b){return a.localeCompare(b,'ko')});lset(LFK,JSON.stringify(S.lf))}
+  stl().font='l:'+n;buildFontOptions();applyStyle();save();toast('글꼴 “'+n+'”을 적용했어요.')};
+function initLocalFonts(){ // 이미 권한을 허용한 적이 있으면 조용히 목록을 새로 고침
+  if(!window.queryLocalFonts||!navigator.permissions)return;
+  navigator.permissions.query({name:'local-fonts'}).then(function(st){if(st.state==='granted')return readPcFonts().then(setLocalFonts)}).catch(function(){})}
+function stl(){var o=S.data.style=S.data.style||{};if(!o.font||o.font.indexOf('u:')===0)o.font='Jua';if(!o.align)o.align='center';if(!o.fsMain)o.fsMain=22;if(!o.fsBody)o.fsBody=14;return o}
 function applyStyle(){var o=stl(),r=document.documentElement.style;
-  r.setProperty('--font',o.font==='system'?SYS:o.font.indexOf('u:')===0?'"UF '+o.font.slice(2)+'","Jua",'+SYS:'"'+o.font+'",'+SYS);r.setProperty('--align',o.align);
+  r.setProperty('--font',o.font==='system'?SYS:o.font.indexOf('l:')===0?'"'+o.font.slice(2)+'","Jua",'+SYS:'"'+o.font+'",'+SYS);r.setProperty('--align',o.align);
   var bgc=o.bgColor||'#14161c';r.setProperty('--bg',bgc);document.body.style.backgroundImage=o.bgImg?'url("'+o.bgImg+'")':'';$('t-bgc').value=bgc;r.setProperty('--fs-main',o.fsMain+'px');r.setProperty('--fs-body',o.fsBody+'px');
   if(document.activeElement!==$('t-fsm-n'))$('t-fsm-n').value=o.fsMain;if(document.activeElement!==$('t-fsb-n'))$('t-fsb-n').value=o.fsBody;
   $('t-font').value=o.font;$('t-align').value=o.align}
@@ -389,7 +426,7 @@ function setUi(v){v=Math.max(.8,Math.min(2,Math.round(v*10)/10));document.docume
 $('ui-minus').onclick=function(){S.ui=setUi(S.ui-.1)};
 $('ui-plus').onclick=function(){S.ui=setUi(S.ui+.1)};
 $('ui-val').onclick=function(){S.ui=setUi(1)};
-function toggleUi(){S.hideUi=!S.hideUi;$('app').classList.toggle('hide-ui',S.hideUi);$('ui-toggle').classList.toggle('off',S.hideUi);
+function toggleUi(){S.hideUi=!S.hideUi;scheduleLines();$('app').classList.toggle('hide-ui',S.hideUi);$('ui-toggle').classList.toggle('off',S.hideUi);
   toast(S.hideUi?'편집 버튼을 숨겼어요 (우클릭 또는 🛠 버튼으로 다시 표시)':'편집 버튼을 표시했어요')}
 $('ui-toggle').onclick=toggleUi;
 document.addEventListener('contextmenu',function(e){
@@ -435,7 +472,7 @@ function enter(){
   load();
   S.cat=S.data.cats.length?S.data.cats[0].id:null;
   $('title').textContent=S.data.title;document.title=S.data.title;
-  applyStyle();loadCustomFonts();
+  applyStyle();buildFontOptions();applyStyle();initLocalFonts();
   var ra=ls(AOK);
   if(ra&&S.pw&&ra===S.pw.admin){S.admin=true;syncAdmin()}else{renderMenu();renderCard()}
 }
@@ -480,8 +517,8 @@ function extraHtml(it,edit){
       var lab=row.label||'',dimg=row.img||'',isz=row.isz||32;
       var fsz=row.fs?' style="font-size:'+row.fs+'px"':'';
       var im=dimg?'<img class="dimg'+(edit?' dedit':'')+'" src="'+dimg+'" alt="" style="height:'+isz+'px"'+(edit?' data-dimg="'+r+'" title="누르면 그림 교체"':'')+'>':'';
-      if(!edit)return '<div class="divx'+(lab||dimg?'':' nolab')+'"><div class="dmid">'+im+(lab?'<span'+fsz+'>'+esc(lab)+'</span>':'')+'</div></div>';
-      return '<div class="divx"><div class="dmid">'+im+'<span class="ed" contenteditable="true" data-dl="'+r+'" data-ph="구분선 글자(선택)"'+fsz+'>'+esc(lab)+'</span></div></div>'+
+      if(!edit)return '<div class="divx'+(lab||dimg?'':' nolab')+'" data-rr="'+r+'"><div class="dmid">'+im+(lab?'<span'+fsz+'>'+esc(lab)+'</span>':'')+'</div></div>';
+      return '<div class="divx" data-rr="'+r+'"><div class="dmid">'+im+'<span class="ed" contenteditable="true" data-dl="'+r+'" data-ph="구분선 글자(선택)"'+fsz+'>'+esc(lab)+'</span></div></div>'+
         '<div class="dtool"><button type="button" data-dimg="'+r+'">🖼 '+(dimg?'그림 교체':'그림 삽입')+'</button>'+(dimg?'<button type="button" data-dimgdel="'+r+'">그림 삭제</button>':'')+
         '<label>글자 <input type="number" class="num" min="8" max="80" placeholder="기본" value="'+(row.fs||'')+'" data-dfs="'+r+'">px</label>'+
         (dimg?'<label>그림 <input type="number" class="num" min="12" max="300" placeholder="32" value="'+(row.isz||'')+'" data-dis="'+r+'">px</label>':'')+
@@ -524,27 +561,54 @@ function extraHtml(it,edit){
     var w=row.w||100;
     var tool=edit?'<div class="rtool"><label>줄 크기 <input type="number" class="num" min="10" max="100" value="'+w+'" data-rwn="'+r+'">%</label><button type="button" data-ro="'+r+'">원본 크기</button><button type="button" data-dv="'+r+':up">▲ 위에 구분선</button><button type="button" data-dv="'+r+':down">▼ 아래에 구분선</button></div>':'';
     var add=(edit&&ncol<MAXX)?'<div class="xrc"><button type="button" class="xright" data-xr="'+r+'" title="이 줄 오른쪽(새 열)에 사진 추가">+<br>그림</button><button type="button" class="xright" data-xrm="'+r+'" title="이 줄 오른쪽(새 열)에 메모만 추가">+<br>메모</button></div>':'';
-    return '<div class="rowsec">'+tool+'<div class="rowx"'+(w<100?' style="width:'+w+'%"':'')+'>'+cells+add+'</div></div>';
+    return '<div class="rowsec">'+tool+'<div class="rowx" data-rr="'+r+'"'+(w<100?' style="width:'+w+'%"':'')+'>'+cells+add+'</div></div>';
   }).join('');
   if(!rows&&!edit)return '';
   return '<div class="rows">'+rows+(edit?'<div class="addrow"><button type="button" class="xadd" id="x-add">↓ 아래에 사진 추가'+(it.rows.length?'':' (첫 사진)')+'</button><button type="button" class="xadd" id="x-addmemo">✎ 메모만 추가</button><button type="button" class="xadd" id="x-div">─ 구분선 추가</button></div>':'')+'</div>';
 }
+var PAPER={a4:[794,1123],a3:[1123,1587]},PNAME={a4:'A4',a3:'A3'};
+function clampN(v,a,b){return Math.max(a,Math.min(b,v))}
+function paperOf(it){
+  var p=it.pg||{},t=p.t||'a4';
+  if(t==='free')return{t:'free',w:clampN(Math.round(p.w)||900,200,3000),h:p.h?clampN(Math.round(p.h),0,8000):0,paged:false};
+  var d=PAPER[t]||PAPER.a4,l=p.o==='l';return{t:PAPER[t]?t:'a4',o:l?'l':'p',w:l?d[1]:d[0],h:l?d[0]:d[1],paged:true}}
+function ptoolHtml(it){
+  var P=paperOf(it);
+  function pb(t,l){return '<button type="button" data-pt="'+t+'"'+(P.t===t?' class="on"':'')+'>'+l+'</button>'}
+  return '<div class="ptool"><span class="pc">게시물 용지</span>'+pb('a4','A4')+pb('a3','A3')+pb('free','자유')+
+    (P.paged?'<span class="sep"></span><button type="button" data-po="p"'+(P.o==='p'?' class="on"':'')+'>세로</button><button type="button" data-po="l"'+(P.o==='l'?' class="on"':'')+'>가로</button>':'')+
+    '<span class="sep"></span><label>가로 <input type="number" class="num" data-pgw min="200" max="3000" value="'+P.w+'">px</label>'+
+    '<label>세로 <input type="number" class="num" data-pgh min="0" max="8000" placeholder="자동" value="'+(P.h||'')+'">px</label>'+
+    '<span class="hint">'+(P.paged?'숫자를 바꾸면 자유 형식으로 전환돼요 · 노란 선 = 저장 시 페이지가 나뉘는 위치':'자유 형식: 세로를 비우면 내용 길이에 맞춰져요')+'</span></div>'}
 function cardHtml(it,edit){
   var img=it.img?'<img src="'+it.img+'" alt="">':'<div class="ph">'+(edit?'이미지를 눌러 추가':'이미지 없음')+'</div>';
   var mw=it.mainW;
   var mtool=edit?'<div class="mtool"><label>대표 사진 크기 <input type="number" class="num" id="mw-n" min="10" max="100" placeholder="자동" value="'+(mw||'')+'">%</label><button type="button" id="mw-orig">원본 크기</button><button type="button" id="mw-auto">자동</button></div>':'';
-  return '<div class="card'+(edit?' a4edit':'')+'" id="card">'+
+  var P=paperOf(it),cst='width:'+P.w+'px'+((edit&&P.h)?';min-height:'+P.h+'px':'');
+  return '<div class="card'+(edit?'':' pgv')+'" id="card" style="'+cst+'">'+
     '<h2'+(edit?' class="ed" contenteditable="true" data-f="name" data-ph="이름"':'')+'>'+esc(it.name)+'</h2>'+
     '<div class="imgbox main'+(mw?' sized':'')+(edit?' edit':'')+'" id="imgbox"'+(mw?' style="width:'+mw+'%"':'')+'>'+img+'</div>'+mtool+extraHtml(it,edit)+'</div>';
 }
 function renderCard(){
+  if(S.ro){S.ro.disconnect();S.ro=null}
   var v=$('viewer'),it=curItem();
   if(!it){v.innerHTML='<div class="card"><div class="empty">'+(S.data.cats.length?'위쪽 메뉴에서 항목을 선택하세요':(S.admin?'“+ 카테고리”로 첫 카테고리를 만들어보세요':'아직 등록된 내용이 없습니다'))+'</div></div>';$('save-img').style.display='none';return}
   $('save-img').style.display='';
-  v.innerHTML=cardHtml(it,S.admin)+(S.admin?
+  v.innerHTML=(S.admin?ptoolHtml(it):'')+cardHtml(it,S.admin)+(S.admin?
     '<div class="bar"><select id="mv-cat">'+S.data.cats.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===it.cat?' selected':'')+'>'+esc(c.name)+'로 이동</option>'}).join('')+'</select><button class="danger" id="del">이 항목 삭제</button><button class="pill on" id="bar-save">💾 중간저장</button></div>':'');
   if(!S.admin)return;
+  setupLines();
   var t;
+  v.querySelectorAll('[data-pt]').forEach(function(b){b.onclick=function(){
+    var P=paperOf(it),nt=b.dataset.pt;if(nt===P.t)return;
+    it.pg=nt==='free'?{t:'free',w:P.w,h:P.paged?P.h:P.h}:{t:nt,o:(P.o||'p')};save();renderCard()}});
+  v.querySelectorAll('[data-po]').forEach(function(b){b.onclick=function(){var P=paperOf(it);if(!P.paged)return;it.pg={t:P.t,o:b.dataset.po};save();renderCard()}});
+  function toFree(P){if(P.paged)it.pg={t:'free',w:P.w,h:P.h};return it.pg}
+  var pw=v.querySelector('[data-pgw]'),ph=v.querySelector('[data-pgh]');
+  pw.onchange=function(){var P=paperOf(it),n=parseFloat(pw.value);if(!isFinite(n)){renderCard();return}toFree(P).w=clampN(Math.round(n),200,3000);save();renderCard()};
+  ph.onchange=function(){var P=paperOf(it),n=parseFloat(ph.value);
+    if(ph.value===''){if(P.paged){renderCard();return}it.pg.h=0}else if(isFinite(n))toFree(P).h=clampN(Math.round(n),0,8000);else{renderCard();return}
+    save();renderCard()};
   v.querySelectorAll('[data-f]').forEach(function(el){
     el.onkeydown=function(e){if(e.key==='Enter'&&el.dataset.f!=='memo'){e.preventDefault();el.blur()}};
     el.oninput=function(){it[el.dataset.f]=el.innerText.replace(/\n$/,'');clearTimeout(t);t=setTimeout(save,400)};
@@ -676,7 +740,7 @@ $('a-ok').onclick=function(){
   var name=$('a-name').value.trim(),f=$('a-file').files[0];
   if(!name){$('a-err').textContent='이름을 입력해주세요.';return}
   function fin(img){
-    var it={id:uid(),cat:$('a-cat').value,name:name,tag:'',memo:'',img:img||''};
+    var pv=$('a-paper').value,it={id:uid(),cat:$('a-cat').value,name:name,tag:'',memo:'',img:img||'',pg:pv==='free'?{t:'free',w:900,h:0}:{t:pv,o:'p'}};
     S.data.items.push(it);S.cat=it.cat;S.cur=it.id;save();
     $('add-ov').style.display='none';renderMenu();renderCard();
   }
@@ -718,7 +782,6 @@ $('restore-file').onchange=function(){
     }catch(e){toast('올바른 백업 파일이 아니에요.')}
   };r.readAsText(f);
 };
-var A4W=794,A4H=1123; // A4(210x297mm)를 96dpi로 환산한 크기
 function canvasBlob(c){return new Promise(function(res){c.toBlob(res,'image/png')})}
 function saveImages(nm,blobs){
   if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
@@ -733,18 +796,21 @@ function saveImages(nm,blobs){
 $('save-img').onclick=function(){
   var it=curItem();if(!it||typeof html2canvas!=='function'){toast('저장할 항목이 없어요.');return}
   var b=$('save-img'),prev=b.textContent;b.textContent='생성 중...';b.disabled=true;
-  var w=document.createElement('div');
-  w.style.cssText='position:fixed;left:-99999px;top:0;width:'+A4W+'px;font-family:inherit';
+  var P=paperOf(it),w=document.createElement('div');
+  w.style.cssText='position:fixed;left:-99999px;top:0;width:'+P.w+'px;font-family:inherit';
   w.innerHTML=cardHtml(it,false);document.body.appendChild(w);
   var el=w.firstChild,imgs=[].slice.call(el.querySelectorAll('img')),pages=1;
-  el.style.borderRadius='0';el.style.border='none';el.style.width=A4W+'px';
+  el.style.borderRadius='0';el.style.border='none';el.style.width=P.w+'px';
   function done(){if(w.parentNode)document.body.removeChild(w);b.textContent=prev;b.disabled=false}
   Promise.all(imgs.map(function(i){return i.decode?i.decode().catch(function(){}):0}))
   .then(function(){return(document.fonts&&document.fonts.ready)||0})
   .then(function(){
-    pages=Math.max(1,Math.ceil(el.offsetHeight/A4H));var total=pages*A4H;el.style.minHeight=total+'px';
-    var sc=Math.max(1,Math.min(2480/A4W,Math.sqrt(16e6/(A4W*total)))); // 최대 약 300dpi, 너무 크면 자동으로 낮춤
-    return html2canvas(el,{backgroundColor:'#1c1f28',scale:sc,useCORS:true,width:A4W,height:total});
+    var H=el.offsetHeight,total;
+    if(P.paged){pages=Math.max(1,Math.ceil(H/P.h));total=pages*P.h}else{pages=1;total=Math.max(H,P.h||0)}
+    el.style.minHeight=total+'px';
+    var area=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?16e6:40e6,cap=P.paged?3.1234:3;  // 용지는 약 300dpi까지
+    var sc=Math.max(1,Math.min(cap,Math.sqrt(area/(P.w*total))));
+    return html2canvas(el,{backgroundColor:'#1c1f28',scale:sc,useCORS:true,width:P.w,height:total});
   })
   .then(function(c){
     var list=[];
@@ -758,7 +824,7 @@ $('save-img').onclick=function(){
     done();
     if(blobs.some(function(x){return !x})){toast('이미지 생성에 실패했어요.');return}
     saveImages(String(it.name||'항목').replace(/[\/\\:*?"<>|]+/g,'_')+'.png',blobs);
-    if(blobs.length>1)toast('내용이 길어서 A4 '+blobs.length+'장으로 나눠 저장해요.');
+    if(blobs.length>1)toast('내용이 길어서 '+PNAME[P.t]+' '+blobs.length+'장으로 나눠 저장해요.');
   }).catch(function(){done();toast('이미지 생성에 실패했어요.')});
 };
 $('img-ov-close').onclick=function(){$('img-ov').style.display='none'};
