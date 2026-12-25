@@ -33,6 +33,8 @@ button{cursor:pointer}
 .tools .tgc{flex:0 0 56px;color:var(--gold);font-size:11px}
 .tools button{padding:4px 10px;font-size:11.5px}
 .card{text-align:var(--align);background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
+#card{width:794px;max-width:100%;min-height:1123px;margin:0 auto}
+#card.a4edit{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 1121px,rgba(224,177,58,.6) 1121px,rgba(224,177,58,.6) 1123px)}
 .imgbox{position:relative;border-radius:12px;overflow:hidden;background:var(--panel2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
 .imgbox img{display:block;width:100%;height:auto}
 .imgbox .ph{color:var(--muted);font-size:13px;padding:40px 10px;text-align:center;width:100%}
@@ -531,7 +533,7 @@ function cardHtml(it,edit){
   var img=it.img?'<img src="'+it.img+'" alt="">':'<div class="ph">'+(edit?'이미지를 눌러 추가':'이미지 없음')+'</div>';
   var mw=it.mainW;
   var mtool=edit?'<div class="mtool"><label>대표 사진 크기 <input type="number" class="num" id="mw-n" min="10" max="100" placeholder="자동" value="'+(mw||'')+'">%</label><button type="button" id="mw-orig">원본 크기</button><button type="button" id="mw-auto">자동</button></div>':'';
-  return '<div class="card" id="card">'+
+  return '<div class="card'+(edit?' a4edit':'')+'" id="card">'+
     '<h2'+(edit?' class="ed" contenteditable="true" data-f="name" data-ph="이름"':'')+'>'+esc(it.name)+'</h2>'+
     '<div class="imgbox main'+(mw?' sized':'')+(edit?' edit':'')+'" id="imgbox"'+(mw?' style="width:'+mw+'%"':'')+'>'+img+'</div>'+mtool+extraHtml(it,edit)+'</div>';
 }
@@ -716,25 +718,48 @@ $('restore-file').onchange=function(){
     }catch(e){toast('올바른 백업 파일이 아니에요.')}
   };r.readAsText(f);
 };
+var A4W=794,A4H=1123; // A4(210x297mm)를 96dpi로 환산한 크기
+function canvasBlob(c){return new Promise(function(res){c.toBlob(res,'image/png')})}
+function saveImages(nm,blobs){
+  if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
+    var ov=$('img-ov');ov.querySelectorAll('.ovx').forEach(function(e){e.remove()});
+    $('img-ov-img').src=URL.createObjectURL(blobs[0]);
+    for(var i=1;i<blobs.length;i++){var im=document.createElement('img');im.className='ovx';im.src=URL.createObjectURL(blobs[i]);
+      im.style.cssText='max-width:100%;max-height:75vh;border-radius:8px;margin-top:10px';ov.insertBefore(im,$('img-ov-close'))}
+    ov.style.justifyContent='flex-start';ov.style.overflowY='auto';ov.style.display='flex';return;
+  }
+  blobs.forEach(function(bl,k){setTimeout(function(){saveFile(blobs.length>1?nm.replace(/\.png$/,'_'+(k+1)+'.png'):nm,bl)},k*500)});
+}
 $('save-img').onclick=function(){
   var it=curItem();if(!it||typeof html2canvas!=='function'){toast('저장할 항목이 없어요.');return}
   var b=$('save-img'),prev=b.textContent;b.textContent='생성 중...';b.disabled=true;
   var w=document.createElement('div');
-  var mx=Math.max.apply(null,[0].concat(it.rows.map(function(r){return r.cells?r.cells.length:0}))),cw=Math.max(560,Math.min(1400,mx*190));
-  w.style.cssText='position:fixed;left:-99999px;top:0;width:'+cw+'px;font-family:inherit';
+  w.style.cssText='position:fixed;left:-99999px;top:0;width:'+A4W+'px;font-family:inherit';
   w.innerHTML=cardHtml(it,false);document.body.appendChild(w);
-  var el=w.firstChild,imgs=[].slice.call(el.querySelectorAll('img'));
+  var el=w.firstChild,imgs=[].slice.call(el.querySelectorAll('img')),pages=1;
+  el.style.borderRadius='0';el.style.border='none';el.style.width=A4W+'px';
+  function done(){if(w.parentNode)document.body.removeChild(w);b.textContent=prev;b.disabled=false}
   Promise.all(imgs.map(function(i){return i.decode?i.decode().catch(function(){}):0}))
   .then(function(){return(document.fonts&&document.fonts.ready)||0})
-  .then(function(){return html2canvas(el,{backgroundColor:'#14161c',scale:cw>900?1.5:2,useCORS:true})})
+  .then(function(){
+    pages=Math.max(1,Math.ceil(el.offsetHeight/A4H));var total=pages*A4H;el.style.minHeight=total+'px';
+    var sc=Math.max(1,Math.min(2480/A4W,Math.sqrt(16e6/(A4W*total)))); // 최대 약 300dpi, 너무 크면 자동으로 낮춤
+    return html2canvas(el,{backgroundColor:'#1c1f28',scale:sc,useCORS:true,width:A4W,height:total});
+  })
   .then(function(c){
-    document.body.removeChild(w);b.textContent=prev;b.disabled=false;
-    c.toBlob(function(blob){
-      if(!blob){toast('이미지 생성에 실패했어요.');return}
-      var nm=String(it.name||'항목').replace(/[\/\\:*?"<>|]+/g,'_')+'.png';
-      saveFile(nm,blob);
-    },'image/png');
-  }).catch(function(){if(w.parentNode)document.body.removeChild(w);b.textContent=prev;b.disabled=false;toast('이미지 생성에 실패했어요.')});
+    var list=[];
+    if(pages===1)list.push(c);
+    else{var ph=Math.floor(c.height/pages);
+      for(var i=0;i<pages;i++){var p=document.createElement('canvas');p.width=c.width;p.height=ph;
+        p.getContext('2d').drawImage(c,0,i*ph,c.width,ph,0,0,c.width,ph);list.push(p)}}
+    return Promise.all(list.map(canvasBlob));
+  })
+  .then(function(blobs){
+    done();
+    if(blobs.some(function(x){return !x})){toast('이미지 생성에 실패했어요.');return}
+    saveImages(String(it.name||'항목').replace(/[\/\\:*?"<>|]+/g,'_')+'.png',blobs);
+    if(blobs.length>1)toast('내용이 길어서 A4 '+blobs.length+'장으로 나눠 저장해요.');
+  }).catch(function(){done();toast('이미지 생성에 실패했어요.')});
 };
 $('img-ov-close').onclick=function(){$('img-ov').style.display='none'};
 
